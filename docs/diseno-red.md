@@ -4,6 +4,9 @@
 
 ## 1. Segmentos
 
+> **Decisión del usuario (2026-12-15):** toda la red del laboratorio es **`192.168.168.0/24`** (red plana). La VM tiene una IP en ese rango, y el eNB se conectará a la misma LAN. S1-MME y S1-U escucharán en la IP de la VM. La tabla siguiente queda como referencia para una posible segmentación futura.
+
+
 | Segmento | Propósito | Ejemplo | Notas |
 |---|---|---|---|
 | Gestión / LAN | SSH, NMS, Grafana y salida a Internet | Red local actual (**[P]**) | Sin exposición a Internet |
@@ -51,7 +54,7 @@
 
 | Parámetro | Valor | Dónde |
 |---|---|---|
-| PLMN | 001/01 (**[P]** confirmar qué PLMN esperan las SIM de OpenCells) | mme.yaml, eNB, SIM |
+| PLMN | 001/01 (confirmado: IMSI de las SIM empiezan por 00101) | mme.yaml, eNB, SIM |
 | TAC | 1 | mme.yaml, eNB |
 | Cell ID / PCI | **[P]** | eNB |
 | Dominio IMS | `ims.mnc001.mcc001.3gppnetwork.org` | IMS, DNS, SMF (P-CSCF) |

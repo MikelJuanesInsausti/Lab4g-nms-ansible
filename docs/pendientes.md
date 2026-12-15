@@ -1,16 +1,26 @@
 # Información pendiente del usuario
 
-| # | Pregunta | Bloquea | Por qué importa |
+Última actualización: 2026-12-15. Los secretos (contraseñas, K/OPc) **no** se anotan aquí.
+
+| # | Pregunta | Estado | Respuesta / qué falta |
 |---|---|---|---|
-| P-01 | ¿Confirmas que `paulmataruso/open5gs-nms` (de terceros, beta, AGPL-3.0, backend privilegiado) es el NMS que quieres usar? ¿O prefieres la WebUI oficial, o ambas? | Fase 3 | Condiciona la DT-02 y el modelo de seguridad |
-| P-02 | IP de la VM, usuario SSH, método de autenticación (clave) y autorización para conexiones de solo lectura | Fase 2 | — |
-| P-03 | Tipo de CPU de la VM en Proxmox (¿expone AVX?), vCPU, RAM y disco asignados | Fase 2/3 | MongoDB ≥ 5 requiere AVX; el NMS completo pide 12 GB de RAM |
-| P-04 | ¿Puede la VM tener una segunda vNIC o VLAN para la red S1? ¿Cuál es la red local de gestión? | Fase 3/5 | Diseño de red |
-| P-05 | Modelo exacto del Baicells, número de serie (para soporte) y versión de firmware | Fase 5 | Bandas, sincronización y soporte TR-069 |
-| P-06 | ¿El eNB está ligado a CloudCore/HaaS o a la OMC de Baicells? | Fase 5 | Puede impedir apuntarlo a una MME propia |
-| P-07 | Banda y frecuencia que pretendes usar y en qué condiciones: cable con atenuadores, caja apantallada o autorización de la SETID | Fase 5 | Legalidad de la transmisión |
-| P-08 | ¿Hay GPS disponible para el eNB? | Fase 5 | Sincronización TDD |
-| P-09 | SIM de OpenCells: versión de tarjeta, PLMN programada, ¿tienes K/OPc y ADM? (**no compartirlos por Git**) | Fase 3/5 | Alta de abonados |
-| P-10 | Modelos y versión de SO de los terminales para VoLTE | Fase 4 | Compatibilidad VoLTE (carrier config, CoIMS, ARA-M) |
-| P-11 | En tu experiencia previa con Open5GS + IMS, ¿qué IMS usaste (docker_open5gs, Kamailio nativo…) y qué terminales funcionaron? | Fase 4 | Reutilizar una configuración probada |
-| P-12 | ¿Orden de fases 3 → 5 → 4 (radio antes que IMS)? | Planificación | — |
+| P-01 | ¿Usar `paulmataruso/open5gs-nms`? | ✅ Resuelta | **Sí.** La WebUI oficial solo gestiona abonados, no es un NMS. DT-02 aceptada |
+| P-02 | Acceso a la VM | ⏳ Parcial | IP de la VM en la LAN de laboratorio (en el inventario local, no versionado). SSH instalado. **Falta el usuario SSH.** Se usará autenticación por **clave** (ver más abajo) |
+| P-03 | CPU de la VM / AVX | ✅ Resuelta | CPU en modo `host`; MongoDB funciona. Se verificará AVX en la Fase 2 |
+| P-04 | Red | ✅ Resuelta | Red plana `192.168.168.0/24` para gestión, S1 e Internet (ver `diseno-red.md`) |
+| P-05..P-08 | Baicells: modelo, firmware, banda, sincronización, condiciones RF | ✅ Fuera de alcance | El usuario conectará la radio al core. Este proyecto deja el core listo (S1-MME/S1-U escuchando en la IP de la VM) y documenta los parámetros (PLMN, TAC) |
+| P-09 | SIM | ⏳ Parcial | 2 SIM de pruebas con PLMN 001/01 y K/OPc de prueba (guardados fuera de Git). **Los IMSI facilitados tienen 13 dígitos; un IMSI tiene 15.** Pendiente confirmar los IMSI exactos |
+| P-10 | Terminales VoLTE | ⏳ Pendiente | Modelos y versión de SO (para la Fase 4) |
+| P-11 | IMS usado previamente | ⏳ Pendiente | Para la Fase 4 |
+| P-12 | Orden de fases | ⏳ Pendiente | Propuesto 3 → 5 → 4 |
+
+## Acceso SSH por clave (recomendado por PROJECT_SPEC §10)
+
+Claude no introduce contraseñas para autenticarse. El usuario instala la clave una sola vez:
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_lab4g -C lab4g
+ssh-copy-id -i ~/.ssh/id_ed25519_lab4g.pub USUARIO@IP_VM
+```
+
+Una vez instalada la clave, conviene cambiar la contraseña de la VM, porque se ha compartido por chat.

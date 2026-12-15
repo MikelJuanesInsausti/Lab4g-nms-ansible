@@ -27,7 +27,7 @@ Estado posible de cada decisión: **Propuesta** (pendiente de aprobación), **Ac
 ---
 
 ## DT-02 — NMS
-**Estado:** Propuesta, **bloqueada por una confirmación del usuario**
+**Estado:** **Aceptada** (2026-12-15): el usuario confirma `paulmataruso/open5gs-nms`
 
 **Hechos:**
 - `paulmataruso/open5gs-nms` es un proyecto de terceros, no oficial.
@@ -56,7 +56,7 @@ Estado posible de cada decisión: **Propuesta** (pendiente de aprobación), **Ac
 ---
 
 ## DT-04 — MongoDB nativa 8.0
-**Estado:** Propuesta
+**Estado:** Propuesta. La CPU de la VM está en modo `host` (el usuario confirma que MongoDB funciona); AVX se verifica en la Fase 2
 
 - Open5GS y el NMS esperan MongoDB en `127.0.0.1:27017`.
 - **Riesgo:** MongoDB 5 o superior exige **AVX**. En Proxmox, la CPU de la VM debe exponer AVX (tipo `host` o `x86-64-v3`). Se comprobará en la Fase 2. Si no hay AVX, la alternativa es MongoDB 4.4, que está fuera de soporte.

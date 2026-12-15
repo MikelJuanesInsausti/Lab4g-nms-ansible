@@ -9,7 +9,7 @@ lab_tac: 1
 
 # Interfaz de la VM hacia la red del eNodeB (S1-MME / S1-U). Pendiente.
 lab_s1_interface: "ens18"
-lab_s1_ip: "192.0.2.10"
+lab_s1_ip: "{{ ansible_host }}"   # S1-MME/S1-U en la IP de la VM (red plana)
 
 apns:
   - name: internet
