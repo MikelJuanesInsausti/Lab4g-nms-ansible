@@ -23,6 +23,7 @@ Laboratorio docente 4G LTE reproducible:
 | [docs/seguridad.md](docs/seguridad.md) | Gestión de secretos, riesgos y copias de seguridad |
 | [docs/plan-fases.md](docs/plan-fases.md) | Fases y pruebas de aceptación |
 | [docs/pendientes.md](docs/pendientes.md) | Información pendiente del usuario |
+| [docs/informe-fase2.md](docs/informe-fase2.md) | Informe de preparación del servidor (Fase 2) |
 
 `docs/instalacion.md` y `docs/troubleshooting.md` se escribirán a partir de las Fases 3 a 6, cuando haya un despliegue real que documentar.
 

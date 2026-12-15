@@ -5,11 +5,11 @@
 | # | Pregunta | Estado | Respuesta / qué falta |
 |---|---|---|---|
 | P-01 | ¿Usar `paulmataruso/open5gs-nms`? | ✅ Resuelta | **Sí.** La WebUI oficial solo gestiona abonados, no es un NMS. DT-02 aceptada |
-| P-02 | Acceso a la VM | ⏳ Parcial | IP de la VM en la LAN de laboratorio (en el inventario local, no versionado). SSH instalado. **Falta el usuario SSH.** Se usará autenticación por **clave** (ver más abajo) |
+| P-02 | Acceso a la VM | ✅ Resuelta | Usuario `agente`, acceso SSH por clave `~/.ssh/id_ed25519_lab4g` comprobado. sudo pide contraseña (ver `informe-fase2.md` §3) |
 | P-03 | CPU de la VM / AVX | ✅ Resuelta | CPU en modo `host`; MongoDB funciona. Se verificará AVX en la Fase 2 |
 | P-04 | Red | ✅ Resuelta | Red plana `192.168.168.0/24` para gestión, S1 e Internet (ver `diseno-red.md`) |
 | P-05..P-08 | Baicells: modelo, firmware, banda, sincronización, condiciones RF | ✅ Fuera de alcance | El usuario conectará la radio al core. Este proyecto deja el core listo (S1-MME/S1-U escuchando en la IP de la VM) y documenta los parámetros (PLMN, TAC) |
-| P-09 | SIM | ⏳ Parcial | 2 SIM de pruebas con PLMN 001/01 y K/OPc de prueba (guardados fuera de Git). **Los IMSI facilitados tienen 13 dígitos; un IMSI tiene 15.** Pendiente confirmar los IMSI exactos |
+| P-09 | SIM | ✅ Resuelta | 2 SIM con PLMN 001/01 (IMSI de 15 dígitos confirmados). IMSI y K/OPc de prueba guardados en `sims/` (ignorado por Git) |
 | P-10 | Terminales VoLTE | ⏳ Pendiente | Modelos y versión de SO (para la Fase 4) |
 | P-11 | IMS usado previamente | ⏳ Pendiente | Para la Fase 4 |
 | P-12 | Orden de fases | ⏳ Pendiente | Propuesto 3 → 5 → 4 |

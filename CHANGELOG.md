@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Añadido — Fase 2 (preparación, solo lectura), 2026-12-15
+- Informe de preparación de la VM (`docs/informe-fase2.md`): 1 vCPU (insuficiente), AVX presente, IP por DHCP, sudo con contraseña.
+
 ### Añadido — Fase 1 (investigación y diseño), 2026-12-15
 - Investigación del NMS `paulmataruso/open5gs-nms`, Open5GS 2.8.0, IMS (Kamailio/PyHSS), Baicells y marco regulatorio español (`docs/investigacion.md`).
 - Arquitectura propuesta con diagrama Mermaid (`docs/arquitectura.md`).
