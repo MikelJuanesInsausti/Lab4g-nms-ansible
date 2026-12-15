@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Añadido — Fase 2 (IMS/VoLTE), en curso
+- IMS instalado con el módulo del NMS (Kamailio 5.8, PyHSS, RTPengine, BIND9). Registro IMS y llamada VoLTE con bearer QCI 1 funcionando.
+- `docs/ims.md`: procedimiento y 6 problemas resueltos (UPF duplicado, dependencias de PyHSS, resolución DNS, RTPengine sin reiniciar, realm Rx, reglas PCC).
+- Reglas PCC QCI 1/2 en el APN ims de los abonados de prueba.
+
+### Cambiado
+- DT-09: identidades Diameter del EPC en formato 3GPP (`*.epc.mnc001.mcc001.3gppnetwork.org`), con TLS de freeDiameter desactivado. Sustituye el parche provisional del realm Rx. Plantillas en `config/freeDiameter/` y `config/hosts/`.
+
+### Corregido
+- `config/open5gs/upf.yaml.j2`: comentarios sangrados para que el NMS detecte la sesión ims y no la duplique.
+
 ## [fase1] — 2026-12-15 — Core LTE operativo
 
 > Agrupa las fases originales 1, 2, 3 y 5 de PROJECT_SPEC. Ver la renumeración en `docs/plan-fases.md`.

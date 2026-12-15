@@ -15,7 +15,7 @@ Cada fase **requiere aprobación expresa** del usuario antes de empezar.
 | Fase | Contenido | Estado | Rama / PR |
 |---|---|---|---|
 | **1. Core LTE operativo** | Investigación y diseño, preparación de la VM, MongoDB, Open5GS (solo EPC), NMS, conexión del eNodeB Baicells, attach y datos de 2 UE | ✅ Completada (2026-12-15) | `fase1-investigacion` (PR #1) + `fase1-cierre` |
-| **2. IMS / VoLTE** | Módulo IMS del NMS (Kamailio P/I/S-CSCF, PyHSS, RTPengine, BIND9, MariaDB), abonados IMS desde el NMS, registro y llamadas | ⏳ Siguiente | `fase2-ims` |
+| **2. IMS / VoLTE** | Módulo IMS del NMS (Kamailio P/I/S-CSCF, PyHSS, RTPengine, BIND9, MariaDB), abonados IMS desde el NMS, registro y llamadas | ✅ Completada (PA-IMS.1-5) | `fase2-ims` |
 | **3. Ansible** | Roles y playbooks a partir del despliegue validado, idempotencia, instalación desde cero y recuperación | Pendiente | `fase3-ansible` |
 
 ---
@@ -61,7 +61,9 @@ Instalación detallada en `docs/instalacion.md`.
 
 ---
 
-## Fase 2 — IMS / VoLTE (siguiente)
+## Fase 2 — IMS / VoLTE (completada)
+
+**Resultado (2026-12-15):** registro IMS y llamada VoLTE entre los 2 móviles funcionando, con bearer QCI 1. Detalle, problemas encontrados y soluciones en [`ims.md`](ims.md).
 
 **Enfoque acordado:** usar el **módulo IMS del propio NMS** (DT-03, opción A). Los abonados IMS se gestionan desde la interfaz del NMS, que sincroniza IMPI/IMPU con PyHSS a partir de la base de datos de Open5GS.
 
