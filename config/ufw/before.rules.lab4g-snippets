@@ -1,0 +1,12 @@
+# LAB4G NAT: salida a Internet del APN internet
+*nat
+:POSTROUTING ACCEPT [0:0]
+-A POSTROUTING -s 10.45.0.0/16 ! -o ogstun -j MASQUERADE
+COMMIT
+--
+-A ufw-before-input -i lo -j ACCEPT
+# LAB4G S1-MME: SCTP 36412 solo desde la LAN
+-A ufw-before-input -p sctp -s {{ lab_lan_cidr }} --dport 36412 -j ACCEPT
+-A ufw-before-output -o lo -j ACCEPT
+
+# quickly process packets for which we already have a connection

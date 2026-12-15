@@ -46,3 +46,21 @@ Cada fase **requiere aprobación expresa** del usuario antes de empezar (salvo l
 - **PA-6.2** Una segunda ejecución da `changed=0`.
 - **PA-6.3** Cada fase se puede ejecutar por separado (`--tags` o playbooks por fase).
 - **PA-6.4** `ansible-lint` sin errores. No hay secretos fuera de Vault.
+
+---
+
+## Resultados — Fase 3 (2026-12-15)
+
+| Prueba | Resultado |
+|---|---|
+| PA-3.1 Servicios EPC activos; 5GC desactivado | ✅ mmed, hssd, pcrfd, sgwcd, sgwud, smfd y upfd activos; 0 NF de 5GC activos |
+| PA-3.2 S1-MME y S1-U en la IP de la VM | ✅ SCTP 36412 y UDP 2152 escuchando |
+| PA-3.3 `ogstun`/`ogstun2`, `ip_forward`, NAT | ✅ 10.45.0.1/16 y 10.46.0.1/16; `ip_forward=1`; MASQUERADE de 10.45.0.0/16 |
+| PA-3.4 Abonados | ✅ 2 abonados en MongoDB (internet QCI 9 + ims QCI 5). Falta probar el alta, modificación y baja desde la interfaz del NMS (la hace el usuario) |
+| PA-3.5 Métricas | ✅ `:9090/metrics` en MME, SMF, UPF, HSS y PCRF; Prometheus los ve `up`. Los objetivos AMF y PCF aparecen `down` porque son de 5G y están desactivados (esperado) |
+| PA-3.6 Backup / restauración | ✅ `mongodump` + tar de `/etc/open5gs`; restauración probada en una BD temporal |
+| Firewall | ✅ NMS (8888) y Grafana (3000) accesibles desde la LAN; Prometheus (9099) no accesible desde fuera |
+
+**Pendiente:** comprobar que todo vuelve a arrancar tras un **reinicio** de la VM (no se ha reiniciado sin autorización).
+
+**Avisos conocidos del log del NMS:** consulta Kamailio y el AMF, que no están instalados o están desactivados. Desaparecen al instalar el IMS en la Fase 4; se pueden ignorar.

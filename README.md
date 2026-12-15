@@ -8,7 +8,7 @@ Laboratorio docente 4G LTE reproducible:
 - **Radio:** eNodeB Baicells real.
 - **Automatización:** Ansible.
 
-> **Estado: Fase 1 (investigación y diseño).** Todavía no se ha instalado ni modificado ningún sistema. Cada fase siguiente requiere aprobación expresa.
+> **Estado: Fase 3 completada (2026-12-15).** EPC Open5GS 2.8.0 (solo 4G), MongoDB 8.0 y NMS desplegados y validados en la VM. Siguiente: conexión del eNodeB (la hace el usuario) e IMS (Fase 4, requiere aprobación).
 
 ## Documentación
 
@@ -24,8 +24,9 @@ Laboratorio docente 4G LTE reproducible:
 | [docs/plan-fases.md](docs/plan-fases.md) | Fases y pruebas de aceptación |
 | [docs/pendientes.md](docs/pendientes.md) | Información pendiente del usuario |
 | [docs/informe-fase2.md](docs/informe-fase2.md) | Informe de preparación del servidor (Fase 2) |
+| [docs/instalacion.md](docs/instalacion.md) | Instalación manual validada (Fase 3) y parámetros para el eNodeB |
 
-`docs/instalacion.md` y `docs/troubleshooting.md` se escribirán a partir de las Fases 3 a 6, cuando haya un despliegue real que documentar.
+`docs/troubleshooting.md` se escribirá cuando aparezcan incidencias reales. `config/` guarda la configuración aplicada en forma de plantillas (sin IP real ni secretos), como base de los roles de Ansible.
 
 ## Resumen de la arquitectura propuesta
 
@@ -46,7 +47,8 @@ Laboratorio docente 4G LTE reproducible:
 ├── CHANGELOG.md
 ├── .gitignore            # excluye secretos, inventarios reales, pcaps y datos SIM
 ├── .env.example          # plantilla, sin valores reales
-├── docs/                 # documentación de la Fase 1
+├── docs/                 # documentación del proyecto
+├── config/               # configuración aplicada en la Fase 3 (plantillas .j2)
 └── ansible/
     ├── ansible.cfg
     ├── inventory/hosts.example.yml
