@@ -101,3 +101,18 @@ Se recomienda la opción **a**.
 **Estado:** Propuesta (obligatoria)
 
 Las bandas LTE B42/B43 están asignadas a operadores en España, y la B48 solo es válida en EE. UU. Las pruebas se harán por cable RF con atenuadores o en caja apantallada, salvo que exista autorización experimental de la SETID.
+
+## DT-09 — Identidades Diameter del EPC en formato 3GPP
+
+- **Estado:** aceptada (2026-12-15).
+- **Contexto:** el módulo IMS del NMS configura la P-CSCF para enviar Rx (AAR) al realm `epc.mnc<MNC>.mcc<MCC>.3gppnetwork.org`. Open5GS trae por defecto `*.localdomain`, así que el PCRF descartaba las AAR (`Message for another realm/host`) y la llamada se caía.
+- **Opciones:**
+  - (a) Parchear `PCRF_REALM` en la P-CSCF tras cada Configure: frágil, se pierde al reconfigurar.
+  - (b) Asistente de migración DNS del NMS: también reescribe la configuración 5GC, que está desactivada a propósito, y quita los `ConnectTo`, así que pasa a depender del DNS.
+  - (c) **Cambiar solo las identidades del EPC (mme, hss, pcrf, smf) a `*.epc.mnc001.mcc001.3gppnetwork.org`**, manteniendo los `ConnectTo` y añadiendo los nombres a `/etc/hosts`.
+- **Decisión:** (c).
+- **Consecuencias:**
+  - Se desactiva el TLS de freeDiameter, porque los certificados son para `*.localdomain`. Es aceptable en un laboratorio con enlaces de loopback.
+  - Si cambia el PLMN, hay que regenerar las identidades (las plantillas lo derivarán de las variables).
+  - Ansible debe aplicarlo **antes** de configurar el IMS.
+

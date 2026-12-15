@@ -40,17 +40,37 @@ Las mismas acciones existen en la API del NMS (`/api/ims/install`, `/api/ims/con
 | 2 | Servicios `pyhss-*` en bucle (`No module named 'redis'`, `flask`…) | El `pip install` del instalador falla al compilar `mysqlclient` (faltan cabeceras de MariaDB) y `pysctp` (falta `netinet/sctp.h`), y entonces no instala nada | `apt install libmariadb-dev libmariadb-dev-compat pkg-config build-essential python3-dev libsctp-dev` y repetir `pip3 install --break-system-packages --ignore-installed -r /opt/pyhss/requirements.txt` | Instalar esos paquetes **antes** de `/api/ims/install` |
 | 3 | REGISTER: `478 Unresolvable destination` (`could not resolve "ims.mnc001..."`) | La VM resolvía con systemd-resolved → 8.8.8.8, que no conoce la zona IMS | Reenviadores en BIND + "fix resolver" del NMS (`/etc/resolv.conf` → `nameserver 127.0.0.1`) | Llamar a las rutas de BIND del NMS (reenviadores + fix-resolver) |
 | 4 | INVITE: `can't send command "ping" to RTPEngine <udp:IP:2223>` | Configure escribe `listen-ng = IP:2223`, pero no reinicia RTPengine, que sigue escuchando en 127.0.0.1 | `systemctl restart rtpengine-daemon` | Reiniciar RTPengine después del Configure |
-| 5 | `IMS: AAR failed`; el PCRF registra `ROUTING ERROR 'Message for another realm/host'` | El NMS da por hecho que el core usa identidades Diameter 3GPP (`epc.mnc001.mcc001.3gppnetwork.org`); nuestro core usa las de fábrica (`localdomain`) | **Provisional:** en `/etc/kamailio_pcscf/pcscf.cfg`, `#!subst "/PCRF_REALM/localdomain/g"`. **El NMS lo sobrescribe en cada Configure** | **Definitivo (pendiente):** alinear las identidades Diameter del core con 3GPP |
+| 5 | `IMS: AAR failed`; el PCRF registra `ROUTING ERROR 'Message for another realm/host'` | El NMS da por hecho que el core usa identidades Diameter 3GPP (`epc.mnc001.mcc001.3gppnetwork.org`); nuestro core usa las de fábrica (`localdomain`) | **Definitivo:** core alineado con 3GPP (ver §4). Después, "Apply Changes & Restart IMS" genera por sí solo la P-CSCF apuntando a `pcrf.epc...` | Plantillas `config/freeDiameter/*.conf.j2` + `config/hosts/hosts.lab4g-diameter` **antes** del Configure del IMS (DT-09) |
 | 6 | El PCRF registra `No PCC Rule in DB [QoS Index:1]` | Los abonados creados a mano no tenían reglas PCC en el APN ims | Añadir las reglas QCI 1 (ARP 2, 128 kbps) y QCI 2 (ARP 4) a la sesión `ims` | Dar de alta los abonados con la plantilla IMS del NMS, o incluir las reglas en el alta desde Ansible |
 
-## 4. Verificación
+## 4. Alineación Diameter del core con 3GPP (DT-09)
+
+Cambios en `/etc/freeDiameter/{mme,hss,pcrf,smf}.conf`, equivalentes a la fase B del asistente de migración DNS del NMS, pero solo para el EPC:
+
+- `Identity = "<nf>.epc.mnc001.mcc001.3gppnetwork.org"` y `Realm = "epc.mnc001.mcc001.3gppnetwork.org"`.
+- `ConnectPeer` renombrados con los nuevos nombres. **Se mantienen los `ConnectTo` a las IPs de loopback**, así que no se depende del DNS.
+- **TLS de freeDiameter desactivado:**
+  - `TLS_Cred` y `TLS_CA` comentados, y `SecPort = 0;`.
+  - Motivo: los certificados del paquete están emitidos para `*.localdomain` y freeDiameter no arranca si no coinciden con `Identity`.
+  - Todos los peers ya usaban `No_TLS` y los enlaces son de loopback, salvo Rx hacia la IP de la propia VM.
+- `/etc/hosts`: nombres `*.epc...` apuntando a las IPs de loopback, para que la P-CSCF resuelva `pcrf.epc...`.
+- Reinicio en orden: hssd → pcrfd → smfd → mmed. El eNB se vuelve a conectar solo (unos 30 s).
+
+Comprobado:
+- Todos los peers aparecen como `CONNECTED TO '*.epc...'`.
+- Un nuevo "Apply Changes & Restart IMS" genera `pcscf.xml` y `PCRF_REALM` correctos sin tocar nada a mano.
+- Llamada con 200 OK y canal de voz QCI 1.
+
+> **Nota:** tras el Configure, la P-CSCF se cayó una vez (signal 11 al procesar un REGISTER con IPsec, 42 s después del reinicio). systemd la volvió a levantar (`Restart=on-failure`), y los móviles necesitaron modo avión para recuperar VoLTE. No se ha repetido. En Ansible: comprobar `NRestarts` y avisar.
+
+## 5. Verificación
 
 | Prueba | Resultado |
 |---|---|
 | PA-IMS.1 Servicios y Diameter | ✅ CSCF, PyHSS, RTPengine, BIND, MariaDB y Redis activos; Cx (CSCF ↔ PyHSS) y Rx (P-CSCF ↔ PCRF) conectados |
 | PA-IMS.2 P-CSCF en la PDN ims | ✅ El SMF entrega la P-CSCF; DNS IMS resuelve NAPTR/SRV |
 | PA-IMS.3 Registro IMS | ✅ `state: registered` en la S-CSCF para los 2 IMPU, con IPsec (sec-agree) |
-| PA-IMS.4 Llamada | ✅ INVITE → 183 → **200 OK** → BYE. **Bearer dedicado creado en los dos UE** (`Bearer added EBI=7`) y liberado al colgar. El usuario confirma que la llamada funciona |
+| PA-IMS.4 Llamada (repetida tras DT-09) | ✅ INVITE → 183 → **200 OK** → BYE. **Bearer dedicado creado en los dos UE** (`Bearer added EBI=7`) y liberado al colgar. El usuario confirma que la llamada funciona |
 | PA-IMS.5 Alta desde el NMS | ⏳ Pendiente de probar con un abonado nuevo y "Add IMS APN session" |
 
 **Observaciones:**

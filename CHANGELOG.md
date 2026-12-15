@@ -7,6 +7,9 @@
 - `docs/ims.md`: procedimiento y 6 problemas resueltos (UPF duplicado, dependencias de PyHSS, resolución DNS, RTPengine sin reiniciar, realm Rx, reglas PCC).
 - Reglas PCC QCI 1/2 en el APN ims de los abonados de prueba.
 
+### Cambiado
+- DT-09: identidades Diameter del EPC en formato 3GPP (`*.epc.mnc001.mcc001.3gppnetwork.org`), con TLS de freeDiameter desactivado. Sustituye el parche provisional del realm Rx. Plantillas en `config/freeDiameter/` y `config/hosts/`.
+
 ### Corregido
 - `config/open5gs/upf.yaml.j2`: comentarios sangrados para que el NMS detecte la sesión ims y no la duplique.
 

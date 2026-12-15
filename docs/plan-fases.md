@@ -15,7 +15,7 @@ Cada fase **requiere aprobación expresa** del usuario antes de empezar.
 | Fase | Contenido | Estado | Rama / PR |
 |---|---|---|---|
 | **1. Core LTE operativo** | Investigación y diseño, preparación de la VM, MongoDB, Open5GS (solo EPC), NMS, conexión del eNodeB Baicells, attach y datos de 2 UE | ✅ Completada (2026-12-15) | `fase1-investigacion` (PR #1) + `fase1-cierre` |
-| **2. IMS / VoLTE** | Módulo IMS del NMS (Kamailio P/I/S-CSCF, PyHSS, RTPengine, BIND9, MariaDB), abonados IMS desde el NMS, registro y llamadas | 🟡 Llamada VoLTE funcionando; falta alinear el realm Diameter (ver `ims.md`) | `fase2-ims` |
+| **2. IMS / VoLTE** | Módulo IMS del NMS (Kamailio P/I/S-CSCF, PyHSS, RTPengine, BIND9, MariaDB), abonados IMS desde el NMS, registro y llamadas | 🟡 Llamada VoLTE funcionando con core alineado a 3GPP (DT-09); falta PA-IMS.5 (alta desde el NMS) | `fase2-ims` |
 | **3. Ansible** | Roles y playbooks a partir del despliegue validado, idempotencia, instalación desde cero y recuperación | Pendiente | `fase3-ansible` |
 
 ---
