@@ -8,6 +8,9 @@ global:
     ue: 1024  # The number of UE can be increased depending on memory size.
 #    peer: 64
 
+parameter:
+  no_ipv4v6_local_addr_in_packet_filter: true
+
 smf:
   # sbi: desactivado (Lab4G: solo EPC, sin NRF/SCP 5GC)
   #  server:
@@ -44,11 +47,15 @@ smf:
     - subnet: 10.46.0.0/16
       gateway: 10.46.0.1
       dnn: ims
+      dns:
+        - {{ lab_s1_ip }}
   dns:
     - 8.8.8.8
     - 8.8.4.4
     - 2001:4860:4860::8888
     - 2001:4860:4860::8844
+  p-cscf:
+    - {{ lab_s1_ip }}
   mtu: 1400
 #  p-cscf:
 #    - 127.0.0.1

@@ -26,6 +26,7 @@ Laboratorio docente 4G LTE reproducible:
 | [docs/pendientes.md](docs/pendientes.md) | Información pendiente del usuario |
 | [docs/informe-preparacion-servidor.md](docs/informe-preparacion-servidor.md) | Informe de preparación del servidor |
 | [docs/instalacion.md](docs/instalacion.md) | Instalación manual validada (Fase 1) y parámetros para el eNodeB |
+| [docs/ims.md](docs/ims.md) | IMS/VoLTE con el módulo del NMS (Fase 2): procedimiento, problemas y soluciones |
 
 `docs/troubleshooting.md` se escribirá cuando aparezcan incidencias reales. `config/` guarda la configuración aplicada en forma de plantillas (sin IP real ni secretos), como base de los roles de Ansible.
 
