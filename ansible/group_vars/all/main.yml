@@ -1,0 +1,24 @@
+---
+# Variables no sensibles del laboratorio (valores de prueba).
+# Los secretos van en vault.yml (cifrado con ansible-vault), ver vault.yml.example.
+
+lab_plmn:
+  mcc: "001"
+  mnc: "01"
+lab_tac: 1
+
+# Interfaz de la VM hacia la red del eNodeB (S1-MME / S1-U). Pendiente.
+lab_s1_interface: "ens18"
+lab_s1_ip: "{{ ansible_host }}"   # S1-MME/S1-U en la IP de la VM (red plana)
+
+apns:
+  - name: internet
+    subnet: 10.45.0.0/16
+    gateway: 10.45.0.1
+    dns: ["8.8.8.8", "1.1.1.1"]
+  - name: ims
+    subnet: 10.46.0.0/16
+    gateway: 10.46.0.1
+    # DNS/P-CSCF del IMS: se definirá en la Fase 4
+
+ims_domain: "ims.mnc001.mcc001.3gppnetwork.org"

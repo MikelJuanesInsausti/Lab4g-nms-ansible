@@ -1,0 +1,13 @@
+[Unit]
+Description=Lab4G: interfaces TUN de los APN (ogstun, ogstun2)
+Before=open5gs-upfd.service
+After=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/lab4g-ogstun.sh
+
+[Install]
+WantedBy=multi-user.target
+RequiredBy=open5gs-upfd.service
