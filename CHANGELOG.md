@@ -1,0 +1,11 @@
+# Changelog
+
+## [Unreleased]
+
+### Añadido — Fase 1 (investigación y diseño), 2026-12-15
+- Investigación del NMS `paulmataruso/open5gs-nms`, Open5GS 2.8.0, IMS (Kamailio/PyHSS), Baicells y marco regulatorio español (`docs/investigacion.md`).
+- Arquitectura propuesta con diagrama Mermaid (`docs/arquitectura.md`).
+- Decisiones técnicas DT-01 a DT-08 (`docs/decisiones-tecnicas.md`).
+- Requisitos y matriz de compatibilidad (`docs/requisitos.md`).
+- Diseño de red, seguridad, plan de fases con pruebas de aceptación y lista de pendientes.
+- Esqueleto de Ansible (`ansible.cfg`, inventario y variables de ejemplo), `.gitignore` y `.env.example`.

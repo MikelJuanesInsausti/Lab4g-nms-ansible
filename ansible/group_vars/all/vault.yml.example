@@ -1,0 +1,7 @@
+---
+# Plantilla. Crear el real con:
+#   ansible-vault create ansible/group_vars/all/vault.yml
+# vault.yml está en .gitignore salvo que esté cifrado y se decida versionarlo.
+vault_nms_admin_password: "CAMBIAR"
+vault_mongodb_admin_password: "CAMBIAR"
+vault_ims_db_password: "CAMBIAR"
