@@ -31,7 +31,7 @@ Laboratorio docente 4G LTE reproducible:
 
 - **Open5GS 2.8.x nativo** (PPA oficial, Ubuntu 24.04): MME, HSS, PCRF, SGW-C/U y SMF/UPF (que hacen de PGW-C/U).
 - **MongoDB 8.0** nativa. Requiere que la CPU de la VM exponga AVX.
-- **NMS**: `paulmataruso/open5gs-nms` en Docker Compose. Es de terceros y está en beta: **pendiente de confirmar**. La WebUI oficial queda como plan B.
+- **NMS**: `paulmataruso/open5gs-nms` en Docker Compose. Es de terceros y está en beta; **confirmado por el usuario**. La WebUI oficial queda como plan B.
 - **IMS**: Kamailio P/I/S-CSCF, PyHSS, RTPengine y BIND en contenedores (Fase 4).
 - **Dos APN**: `internet` (10.45.0.0/16, con NAT) e `ims` (10.46.0.0/16, solo IPv4).
 - **Monitorización**: Prometheus + Grafana con las métricas nativas de Open5GS.
