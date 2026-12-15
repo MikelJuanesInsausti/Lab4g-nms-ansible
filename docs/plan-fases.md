@@ -64,3 +64,16 @@ Cada fase **requiere aprobación expresa** del usuario antes de empezar (salvo l
 **Pendiente:** comprobar que todo vuelve a arrancar tras un **reinicio** de la VM (no se ha reiniciado sin autorización).
 
 **Avisos conocidos del log del NMS:** consulta Kamailio y el AMF, que no están instalados o están desactivados. Desaparecen al instalar el IMS en la Fase 4; se pueden ignorar.
+
+## Resultados — Fase 5, radio (2026-12-15)
+
+El usuario apuntó el eNodeB Baicells (IP en la LAN de laboratorio) a la IP de la VM.
+
+| Prueba | Resultado |
+|---|---|
+| PA-5.1 S1 Setup | ✅ `eNB-S1 accepted` y `Number of eNBs is now 1`; asociación SCTP 36412 establecida (heartbeats OK); sin fallos de S1 Setup (PLMN 001/01, TAC 1) |
+| PA-5.2 Attach de 2 UE | ✅ `Attach complete` de los 2 IMSI de prueba. El primer attach muestra `EMM_CAUSE[21]` (resincronización de SQN con la SIM), que es normal la primera vez |
+| PA-5.3 IP y navegación | ✅ APN internet: los UE reciben 10.45.0.x y navegan (~18 MB por `ogstun` en las primeras pruebas) |
+| PA-5.4 Condiciones RF | Responsabilidad del usuario (ver DT-08) |
+
+**Observación para la Fase 4:** los móviles abren también la PDN `ims` (reciben 10.46.0.x), pero la cierran enseguida porque aún no hay P-CSCF. Es lo esperado hasta instalar el IMS.

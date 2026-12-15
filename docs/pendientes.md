@@ -13,7 +13,7 @@
 | P-10 | Terminales VoLTE | ⏳ Pendiente | Modelos y versión de SO (para la Fase 4) |
 | P-11 | IMS usado previamente | ⏳ Pendiente | Para la Fase 4 |
 | P-12 | Orden de fases | ⏳ Pendiente | Propuesto 3 → 5 → 4 |
-| P-13 | MSISDN de las 2 SIM | ⏳ Pendiente | Necesario para el IMS (Fase 4); debe coincidir en el HSS EPC y en el IMS |
+| P-13 | MSISDN de las 2 SIM | ✅ Resuelta | Asignados en el HSS EPC (y en `sims/`, no versionado) |
 | P-14 | Reinicio de prueba de la VM | ⏳ Pendiente | Autorización para reiniciar y comprobar que todo arranca solo |
 
 ## Acceso SSH por clave (recomendado por PROJECT_SPEC §10)
