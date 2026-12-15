@@ -1,0 +1,44 @@
+# --- Secretos y credenciales (NUNCA a Git) ---
+.env
+*.env
+!.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+.vault_pass*
+vault_pass*
+**/vault.yml
+!**/vault.yml.example
+secrets/
+# Datos de SIM / abonados reales (IMSI, K, OPc)
+sims/
+*.sim.csv
+subscribers*.csv
+!subscribers.example.csv
+
+# --- Inventarios reales (solo se versionan los .example) ---
+ansible/inventory/hosts.yml
+ansible/inventory/hosts.ini
+!ansible/inventory/*.example.yml
+
+# --- Ansible ---
+*.retry
+.ansible/
+ansible/fact_cache/
+
+# --- Capturas y logs (pueden contener IMSI) ---
+*.pcap
+*.pcapng
+logs/
+*.log
+
+# --- Python / editores / SO ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+.vscode/
+.idea/
+*.swp
+.DS_Store
