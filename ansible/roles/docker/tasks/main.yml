@@ -1,0 +1,35 @@
+---
+- name: ¿Repositorio de Docker ya configurado?
+  ansible.builtin.shell: grep -rqs 'download.docker.com' /etc/apt/sources.list /etc/apt/sources.list.d/
+  register: docker_repo_grep
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Clave del repositorio de Docker
+  ansible.builtin.get_url:
+    url: https://download.docker.com/linux/ubuntu/gpg
+    dest: /etc/apt/keyrings/docker.asc
+    mode: "0644"
+  when: docker_repo_grep.rc != 0
+
+- name: Repositorio de Docker
+  ansible.builtin.apt_repository:
+    repo: >-
+      deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc]
+      https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable
+    filename: docker
+    state: present
+  when: docker_repo_grep.rc != 0
+
+- name: Instalar Docker y Compose
+  ansible.builtin.apt:
+    name: [docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin, docker-compose-plugin]
+    state: present
+    update_cache: true
+
+- name: Docker arrancado y habilitado
+  ansible.builtin.systemd_service:
+    name: docker
+    state: started
+    enabled: true

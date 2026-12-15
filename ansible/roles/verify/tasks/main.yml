@@ -1,0 +1,66 @@
+---
+- name: Servicios que deben estar activos
+  ansible.builtin.command: systemctl is-active {{ verify_services | join(' ') }}
+  register: verify_active
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Comprobar que todos están activos
+  ansible.builtin.assert:
+    that: verify_inactive | length == 0
+    fail_msg: "No activos: {{ verify_inactive | join(', ') }}"
+    quiet: true
+  vars:
+    verify_inactive: >-
+      {{ verify_services | zip(verify_active.stdout_lines)
+         | rejectattr('1', 'equalto', 'active') | map('first') | list }}
+
+- name: Puertos del core escuchando en la IP de la VM
+  ansible.builtin.wait_for:
+    host: "{{ lab_s1_ip }}"
+    port: "{{ item }}"
+    timeout: 30
+  loop: [8888, 5060, 3871]
+
+- name: Enlaces Diameter (EPC y Rx con la P-CSCF)
+  ansible.builtin.shell: |
+    set -o pipefail
+    grep -h "CONNECTED TO '{{ item.peer }}" /var/log/open5gs/{{ item.log }}.log | tail -1
+  args:
+    executable: /bin/bash
+  register: verify_diam
+  changed_when: false
+  failed_when: verify_diam.rc != 0
+  check_mode: false
+  retries: 12
+  delay: 5
+  until: verify_diam.rc == 0
+  loop:
+    - { log: mme, peer: "hss.{{ lab_epc_domain }}" }
+    - { log: smf, peer: "pcrf.{{ lab_epc_domain }}" }
+    - { log: pcrf, peer: "pcscf.{{ lab_ims_domain }}" }
+  loop_control:
+    label: "{{ item.log }} -> {{ item.peer }}"
+
+- name: ¿Se ha caído la P-CSCF tras configurar? (ver docs/ims.md, sección 4)
+  ansible.builtin.command: systemctl show -p NRestarts --value kamailio-pcscf
+  register: verify_pcscf_restarts
+  changed_when: false
+  check_mode: false
+
+- name: Aviso de reinicios de la P-CSCF
+  ansible.builtin.debug:
+    msg: >-
+      La P-CSCF se ha reiniciado {{ verify_pcscf_restarts.stdout }} vez/veces. Si los móviles
+      no muestran VoLTE, poner y quitar el modo avión.
+  when: verify_pcscf_restarts.stdout | int > 0
+
+- name: Resumen
+  ansible.builtin.debug:
+    msg:
+      - "Core LTE listo en {{ lab_s1_ip }} (S1-MME SCTP 36412, S1-U UDP 2152). PLMN {{ lab_plmn.mcc }}/{{ lab_plmn.mnc }}, TAC {{ lab_tac }}."
+      - "NMS: http://{{ lab_s1_ip }}:8888  (usuario {{ nms_admin_user }}; contraseña en vault.yml)"
+      - "Grafana: http://{{ lab_s1_ip }}:3000"
+      - "IMS: {{ lab_ims_domain }} - P-CSCF {{ lab_s1_ip }}:5060"
+      - "Alta de abonados: NMS > Subscribers > + Add Subscriber (con MSISDN) y pulsar solo '+ IMS APN'."

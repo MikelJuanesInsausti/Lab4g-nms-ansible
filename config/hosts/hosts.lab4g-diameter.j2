@@ -1,0 +1,7 @@
+# lab4g (Ansible): identidades Diameter del EPC (formato 3GPP). Las añade Ansible a /etc/hosts.
+# La P-CSCF (Kamailio cdp) resuelve pcrf.epc... con getaddrinfo(), y /etc/hosts tiene
+# prioridad sobre DNS. Así no se depende de una zona "epc" en BIND.
+127.0.0.2 mme.{{ lab_epc_domain }}
+127.0.0.4 smf.{{ lab_epc_domain }}
+127.0.0.8 hss.{{ lab_epc_domain }}
+127.0.0.9 pcrf.{{ lab_epc_domain }}

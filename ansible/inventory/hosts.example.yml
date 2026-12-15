@@ -1,16 +1,13 @@
-# Inventario de ejemplo. Copiar a hosts.yml (ignorado por Git) y completar
-# cuando el usuario facilite IP, usuario y método de autenticación.
+---
+# Copiar a hosts.yml (ignorado por Git). Una línea por core: solo cambia la IP.
 all:
   children:
-    epc:
+    lab4g:
       hosts:
-        lab4g:
-          ansible_host: 192.0.2.10        # pendiente (ejemplo RFC 5737)
-          ansible_user: changeme          # pendiente
-          ansible_ssh_private_key_file: ~/.ssh/id_ed25519_lab4g
-    nms:
-      hosts:
-        lab4g: {}
-    ims:
-      hosts:
-        lab4g: {}
+        core1:
+          ansible_host: 192.0.2.10        # IP de la VM del core (ejemplo RFC 5737)
+        # core2:
+        #   ansible_host: 192.0.2.11
+      vars:
+        ansible_user: agente
+        ansible_ssh_private_key_file: ~/.ssh/id_ed25519_lab4g

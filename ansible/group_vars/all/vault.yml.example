@@ -1,7 +1,15 @@
 ---
-# Plantilla. Crear el real con:
+# Plantilla. Crear el real (cifrado) con:
 #   ansible-vault create ansible/group_vars/all/vault.yml
-# vault.yml está en .gitignore salvo que esté cifrado y se decida versionarlo.
+# y copiar estas claves con valores propios. Para generar valores aleatorios:
+#   openssl rand -base64 24
+#
+# vault_nms_admin_password: contraseña del usuario "admin" del NMS.
+#   - En una instalación NUEVA se usa como contraseña inicial (FIRST_RUN_PASSWORD).
+#   - Ansible la usa para llamar a la API del NMS (IMS, DNS, sync). Si se cambia
+#     en la web, hay que cambiarla también aquí.
 vault_nms_admin_password: "CAMBIAR"
-vault_mongodb_admin_password: "CAMBIAR"
-vault_ims_db_password: "CAMBIAR"
+vault_grafana_admin_password: "CAMBIAR"
+vault_sas_admin_password: "CAMBIAR"
+vault_genieacs_jwt_secret: "CAMBIAR-cadena-larga-aleatoria"
+vault_radio_credentials_key: "CAMBIAR-cadena-larga-aleatoria"

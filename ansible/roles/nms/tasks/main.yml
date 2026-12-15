@@ -1,0 +1,84 @@
+---
+- name: ¿Está ya el NMS descargado?
+  ansible.builtin.stat:
+    path: "{{ nms_dir }}/.git"
+  register: nms_git
+
+# Solo se clona en una instalación nueva: el propio NMS modifica ficheros de su
+# repositorio (p. ej. monitoring/prometheus.yml) y no queremos pisarlos.
+- name: Clonar el NMS (versión fijada)
+  ansible.builtin.git:
+    repo: "{{ nms_repo }}"
+    dest: "{{ nms_dir }}"
+    version: "{{ nms_version }}"
+  when: not nms_git.stat.exists
+  register: nms_clone
+
+- name: ¿Existe ya el .env del NMS?
+  ansible.builtin.stat:
+    path: "{{ nms_dir }}/.env"
+  register: nms_env
+
+- name: Crear .env a partir de .env.example
+  ansible.builtin.copy:
+    src: "{{ nms_dir }}/.env.example"
+    dest: "{{ nms_dir }}/.env"
+    remote_src: true
+    mode: "0600"
+  when: not nms_env.stat.exists
+
+- name: .env - parámetros del laboratorio
+  ansible.builtin.lineinfile:
+    path: "{{ nms_dir }}/.env"
+    regexp: "^{{ item.key }}="
+    line: "{{ item.key }}={{ item.value }}"
+    mode: "0600"
+  loop: "{{ nms_env_settings | dict2items }}"
+  notify: Recrear NMS
+
+# Los secretos solo se escriben en una instalación nueva, para no cambiar los de un
+# NMS que ya está en marcha (Grafana, por ejemplo, guarda su contraseña al arrancar).
+- name: .env - secretos (solo en instalación nueva)
+  ansible.builtin.lineinfile:
+    path: "{{ nms_dir }}/.env"
+    regexp: "^{{ item.key }}="
+    line: "{{ item.key }}={{ item.value }}"
+  loop: "{{ nms_env_secrets | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  no_log: true
+  when: not nms_env.stat.exists
+
+- name: Directorios de copias de seguridad del NMS
+  ansible.builtin.file:
+    path: "/etc/open5gs/backups/{{ item }}"
+    state: directory
+    mode: "0755"
+  loop: [config, mongodb]
+
+- name: Construir imágenes del NMS (puede tardar 10-15 min la primera vez)
+  ansible.builtin.command:
+    cmd: docker compose build backend frontend nginx
+    chdir: "{{ nms_dir }}"
+  when: nms_clone is changed
+  changed_when: true
+
+- name: "Levantar el NMS (sin sasbench: SAS de CBRS, solo válido en EE. UU.)"
+  ansible.builtin.command:
+    cmd: "docker compose up -d {{ nms_compose_services | join(' ') }}"
+    chdir: "{{ nms_dir }}"
+  register: nms_up
+  changed_when: nms_up.stderr is search('Creat|Recreat|Start')
+
+- name: Aplicar cambios pendientes del NMS antes de usar su API
+  ansible.builtin.meta: flush_handlers
+
+- name: Esperar a que responda la API del NMS
+  ansible.builtin.uri:
+    url: "{{ nms_url }}/api/auth/me"
+    status_code: [401, 200]
+  register: nms_api
+  until: nms_api.status in [200, 401]
+  retries: 60
+  delay: 5
+  check_mode: false

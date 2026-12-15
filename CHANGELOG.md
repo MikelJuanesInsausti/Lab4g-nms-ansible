@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Añadido — Fase 3 (Ansible), en curso
+- `ansible/site.yml` con los roles base, mongodb, open5gs, docker, nms, subscribers, ims y verify. El IMS se instala y configura con la API del NMS; la IP sale del inventario.
+- Plantillas con PLMN y dominios derivados de variables (`lab_epc_domain`, `lab_ims_domain`).
+- `docs/ansible.md`.
+- Validado con `--check --diff` contra la VM de la Fase 2: las plantillas coinciden con la configuración en marcha.
+
 ### Añadido — Fase 2 (IMS/VoLTE), en curso
 - IMS instalado con el módulo del NMS (Kamailio 5.8, PyHSS, RTPengine, BIND9). Registro IMS y llamada VoLTE con bearer QCI 1 funcionando.
 - `docs/ims.md`: procedimiento y 6 problemas resueltos (UPF duplicado, dependencias de PyHSS, resolución DNS, RTPengine sin reiniciar, realm Rx, reglas PCC).

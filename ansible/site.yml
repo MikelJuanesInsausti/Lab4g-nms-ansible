@@ -1,0 +1,31 @@
+---
+# Despliegue completo: core LTE (Open5GS EPC) + NMS + IMS/VoLTE.
+#   ansible-playbook site.yml --ask-vault-pass -K
+# Por partes con --tags: base, mongodb, open5gs, docker, nms, ims, subscribers, verify
+- name: Lab4G - core LTE + NMS + IMS
+  hosts: lab4g
+  become: true
+  pre_tasks:
+    - name: Comprobar sistema soportado (Ubuntu 24.04)
+      ansible.builtin.assert:
+        that:
+          - ansible_distribution == 'Ubuntu'
+          - ansible_distribution_version is version('24.04', '>=')
+        fail_msg: "Probado solo en Ubuntu 24.04 (noble)."
+      tags: always
+    - name: Comprobar que existen los secretos (vault.yml)
+      ansible.builtin.assert:
+        that:
+          - vault_nms_admin_password is defined
+          - vault_nms_admin_password != 'CAMBIAR'
+        fail_msg: "Falta ansible/group_vars/all/vault.yml (ver vault.yml.example)."
+      tags: always
+  roles:
+    - { role: base, tags: base }
+    - { role: mongodb, tags: mongodb }
+    - { role: open5gs, tags: open5gs }
+    - { role: docker, tags: docker }
+    - { role: nms, tags: nms }
+    - { role: subscribers, tags: subscribers }
+    - { role: ims, tags: ims }
+    - { role: verify, tags: verify }

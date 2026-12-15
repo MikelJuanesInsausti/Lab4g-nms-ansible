@@ -1,0 +1,12 @@
+---
+- name: Reiniciar PyHSS
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    state: restarted
+  loop: [pyhss-diameter, pyhss-hss, pyhss-api, pyhss-metrics]
+
+# ARREGLO: el Configure escribe listen-ng = IP:2223 pero no reinicia RTPengine.
+- name: Reiniciar RTPengine
+  ansible.builtin.systemd_service:
+    name: rtpengine-daemon
+    state: restarted

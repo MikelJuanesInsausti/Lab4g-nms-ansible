@@ -1,0 +1,5 @@
+---
+open5gs_epc_services: [hssd, pcrfd, smfd, upfd, sgwcd, sgwud, mmed]
+open5gs_5gc_services: [amfd, ausfd, bsfd, nrfd, nssfd, pcfd, scpd, seppd, udmd, udrd]
+open5gs_yaml: [mme, sgwu, smf, upf]
+open5gs_diameter: [hss, pcrf, smf, mme]

@@ -1,0 +1,183 @@
+---
+# El IMS se instala y configura con la API del propio NMS (DT-03), igual que desde la web.
+# Docs: docs/ims.md. Los arreglos que el NMS no hace solo están marcados con "ARREGLO".
+
+- name: ARREGLO - dependencias de compilación para PyHSS
+  ansible.builtin.apt:
+    name: "{{ ims_build_deps }}"
+    state: present
+
+- name: Iniciar sesión en el NMS
+  ansible.builtin.uri:
+    url: "{{ nms_url }}/api/auth/login"
+    method: POST
+    body_format: json
+    body: { username: "{{ nms_admin_user }}", password: "{{ vault_nms_admin_password }}" }
+  register: ims_login
+  no_log: true
+  check_mode: false
+
+- name: Cabecera de sesión para las siguientes llamadas
+  ansible.builtin.set_fact:
+    ims_hdr: { Cookie: "{{ ims_login.cookies_string }}" }
+  no_log: true
+
+# ---------- 1. Instalación (solo si no está instalado) ----------
+- name: ¿Está instalado el IMS?
+  ansible.builtin.stat:
+    path: /opt/pyhss/requirements.txt
+  register: ims_pyhss
+
+- name: ¿Está instalado Kamailio?
+  ansible.builtin.command: which kamailio
+  register: ims_kamailio
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Instalar el IMS desde el NMS (Kamailio, PyHSS, RTPengine, BIND...; 15-30 min)
+  ansible.builtin.uri:
+    url: "{{ nms_url }}/api/ims/install"
+    method: POST
+    headers: "{{ ims_hdr }}"
+    return_content: true
+    timeout: 3600
+  register: ims_install
+  when: ims_kamailio.rc != 0 or not ims_pyhss.stat.exists
+
+- name: Guardar el registro de la instalación en la VM
+  ansible.builtin.copy:
+    content: "{{ ims_install.content }}"
+    dest: /var/log/lab4g-ims-install.log
+    mode: "0600"
+  when: ims_install is changed or (ims_install.content is defined)
+
+- name: Avisos de la instalación
+  ansible.builtin.debug:
+    msg: "{{ ims_install.content | regex_findall('.*(?:WARNING|FAILED).*') }}"
+  when: ims_install.content is defined
+
+- name: ARREGLO - ¿tiene PyHSS sus módulos de Python?
+  ansible.builtin.command: python3 -c "import redis, flask, tzlocal, sctp, MySQLdb"
+  register: ims_pyhss_mods
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: ARREGLO - instalar los requisitos de PyHSS que falten
+  ansible.builtin.command: pip3 install --break-system-packages --ignore-installed -r /opt/pyhss/requirements.txt
+  when: ims_pyhss_mods.rc != 0
+  changed_when: true
+  notify: Reiniciar PyHSS
+
+# ---------- 2. DNS (BIND): reenviadores, escucha y resolvedor del sistema ----------
+- name: BIND - reenviadores actuales
+  ansible.builtin.uri:
+    url: "{{ nms_url }}/api/bind/forwarders"
+    headers: "{{ ims_hdr }}"
+  register: ims_fwd
+  check_mode: false
+
+- name: ARREGLO - BIND reenvía a DNS de Internet (si no, el host no resuelve nada)
+  ansible.builtin.uri:
+    url: "{{ nms_url }}/api/bind/forwarders"
+    method: PUT
+    headers: "{{ ims_hdr }}"
+    body_format: json
+    body: { forwarders: "{{ lab_dns_forwarders }}" }
+  when: ims_fwd.json.forwarders | default([]) != lab_dns_forwarders
+  changed_when: true
+
+- name: BIND - IPs de escucha actuales
+  ansible.builtin.uri:
+    url: "{{ nms_url }}/api/bind/listen-on"
+    headers: "{{ ims_hdr }}"
+  register: ims_listen
+  check_mode: false
+
+- name: BIND escucha en la IP de la VM (DNS del IMS para los UE)
+  ansible.builtin.uri:
+    url: "{{ nms_url }}/api/bind/listen-on"
+    method: PUT
+    headers: "{{ ims_hdr }}"
+    body_format: json
+    body: { listenOn: ["127.0.0.1", "{{ lab_s1_ip }}"] }
+  when: (['127.0.0.1', lab_s1_ip] | difference(ims_listen.json.listenOn | default([]))) | length > 0
+  changed_when: true
+
+- name: ¿Usa el sistema BIND como resolvedor?
+  ansible.builtin.command: grep -qxE 'nameserver 127\.0\.0\.1' /etc/resolv.conf
+  register: ims_resolv
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: ARREGLO - el sistema resuelve con BIND (la P-CSCF necesita la zona IMS)
+  ansible.builtin.uri:
+    url: "{{ nms_url }}/api/bind/fix-resolver"
+    method: POST
+    headers: "{{ ims_hdr }}"
+  when: ims_resolv.rc != 0
+  changed_when: true
+
+# ---------- 3. Configure ("Apply Changes & Restart IMS") solo si hace falta ----------
+- name: Leer la configuración IMS guardada por el NMS
+  ansible.builtin.slurp:
+    src: /etc/open5gs/.ims-config.json
+  register: ims_state
+  failed_when: false
+
+- name: ¿Apunta la P-CSCF al PCRF con identidad 3GPP?
+  ansible.builtin.command: grep -q 'pcrf.{{ lab_epc_domain }}' /etc/kamailio_pcscf/pcscf.xml
+  register: ims_pcscf_peer
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Decidir si hay que (re)configurar el IMS
+  ansible.builtin.set_fact:
+    ims_needs_configure: >-
+      {{ ims_force_configure | bool
+         or ims_state.content is not defined
+         or ims_pcscf_peer.rc != 0
+         or (ims_state.content | b64decode | from_json).config.pcscfIp | default('') != lab_s1_ip
+         or (ims_state.content | b64decode | from_json).config.rtpEngineIp | default('') != lab_s1_ip
+         or (ims_state.content | b64decode | from_json).config.dnsIp | default('') != lab_s1_ip
+         or (ims_state.content | b64decode | from_json).config.mcc | default('') != lab_plmn.mcc
+         or (ims_state.content | b64decode | from_json).config.mnc | default('') != lab_plmn.mnc }}
+
+- name: Configurar el IMS desde el NMS (IPs = IP de la VM)
+  ansible.builtin.uri:
+    url: "{{ nms_url }}/api/ims/configure"
+    method: POST
+    headers: "{{ ims_hdr }}"
+    body_format: json
+    body: "{{ ims_configure_body }}"
+    timeout: 900
+  register: ims_configure
+  when: ims_needs_configure | bool
+  changed_when: true
+  notify: Reiniciar RTPengine
+
+- name: Avisos del Configure
+  ansible.builtin.debug:
+    var: ims_configure.json.warnings
+  when: ims_configure.json.warnings is defined
+
+- name: Aplicar reinicios pendientes (RTPengine)
+  ansible.builtin.meta: flush_handlers
+
+# ---------- 4. Abonados: MongoDB (Open5GS) -> PyHSS ----------
+- name: Sincronizar abonados con PyHSS
+  ansible.builtin.uri:
+    url: "{{ nms_url }}/api/ims/sync-subscribers"
+    method: POST
+    headers: "{{ ims_hdr }}"
+    timeout: 300
+  register: ims_sync
+  changed_when: false
+
+- name: Resultado de la sincronización
+  ansible.builtin.debug:
+    msg: "Sincronizados: {{ ims_sync.json.synced | default('?') }}  Fallidos: {{ ims_sync.json.failed | default([]) | length }}"
+  when: ims_sync.json is defined

@@ -16,7 +16,7 @@ Cada fase **requiere aprobación expresa** del usuario antes de empezar.
 |---|---|---|---|
 | **1. Core LTE operativo** | Investigación y diseño, preparación de la VM, MongoDB, Open5GS (solo EPC), NMS, conexión del eNodeB Baicells, attach y datos de 2 UE | ✅ Completada (2026-12-15) | `fase1-investigacion` (PR #1) + `fase1-cierre` |
 | **2. IMS / VoLTE** | Módulo IMS del NMS (Kamailio P/I/S-CSCF, PyHSS, RTPengine, BIND9, MariaDB), abonados IMS desde el NMS, registro y llamadas | ✅ Completada (PA-IMS.1-5) | `fase2-ims` |
-| **3. Ansible** | Roles y playbooks a partir del despliegue validado, idempotencia, instalación desde cero y recuperación | Pendiente | `fase3-ansible` |
+| **3. Ansible** | Roles y playbooks a partir del despliegue validado, idempotencia, instalación desde cero y recuperación | 🟡 Roles escritos y validados con `--check` en la VM actual; falta prueba en VM limpia | `fase3-ansible` |
 
 ---
 

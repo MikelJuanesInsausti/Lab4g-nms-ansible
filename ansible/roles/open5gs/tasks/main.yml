@@ -1,0 +1,99 @@
+---
+- name: ¿PPA de Open5GS ya configurado?
+  ansible.builtin.shell: grep -rqs 'open5gs/latest' /etc/apt/sources.list /etc/apt/sources.list.d/
+  register: open5gs_ppa_grep
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: PPA de Open5GS
+  ansible.builtin.apt_repository:
+    repo: ppa:open5gs/latest
+    state: present
+    codename: "{{ ansible_distribution_release }}"
+  when: open5gs_ppa_grep.rc != 0
+
+- name: Instalar Open5GS
+  ansible.builtin.apt:
+    name: open5gs
+    state: present
+    update_cache: true
+
+- name: Solo EPC - desactivar las funciones de 5GC
+  ansible.builtin.systemd_service:
+    name: "open5gs-{{ item }}"
+    state: stopped
+    enabled: false
+  loop: "{{ open5gs_5gc_services }}"
+
+# El UPF corre como usuario open5gs y no puede crear interfaces TUN:
+# un servicio oneshot las crea antes de arrancar el UPF.
+- name: Script de interfaces TUN (ogstun, ogstun2)
+  ansible.builtin.copy:
+    src: "{{ lab_config_dir }}/systemd/lab4g-ogstun.sh"
+    dest: /usr/local/sbin/lab4g-ogstun.sh
+    mode: "0755"
+  notify: Reiniciar ogstun
+
+- name: Servicio lab4g-ogstun
+  ansible.builtin.copy:
+    src: "{{ lab_config_dir }}/systemd/lab4g-ogstun.service"
+    dest: /etc/systemd/system/lab4g-ogstun.service
+    mode: "0644"
+  notify: Reiniciar ogstun
+
+- name: Servicio lab4g-ogstun habilitado
+  ansible.builtin.systemd_service:
+    name: lab4g-ogstun
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Configuración de Open5GS (/etc/open5gs/*.yaml)
+  ansible.builtin.template:
+    src: "{{ lab_config_dir }}/open5gs/{{ item }}.yaml.j2"
+    dest: "/etc/open5gs/{{ item }}.yaml"
+    mode: "0644"
+    backup: true
+  loop: "{{ open5gs_yaml }}"
+  notify: Reiniciar EPC
+
+# DT-09: identidades Diameter en formato 3GPP (lo que espera el IMS del NMS).
+- name: Configuración Diameter (/etc/freeDiameter/*.conf)
+  ansible.builtin.template:
+    src: "{{ lab_config_dir }}/freeDiameter/{{ item }}.conf.j2"
+    dest: "/etc/freeDiameter/{{ item }}.conf"
+    mode: "0644"
+    backup: true
+  loop: "{{ open5gs_diameter }}"
+  notify: Reiniciar EPC
+
+# Migración: si las líneas se añadieron a mano (Fase 2) sin el bloque de Ansible, se quitan
+# para no duplicarlas.
+- name: Leer /etc/hosts
+  ansible.builtin.slurp:
+    src: /etc/hosts
+  register: open5gs_hosts_file
+
+- name: Quitar entradas Diameter añadidas a mano
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: '^(127\.0\.0\.[0-9]+\s+\w+\.{{ lab_epc_domain | regex_escape }}|# lab4g: identidades Diameter.*)$'
+    state: absent
+  when: "'BEGIN LAB4G Diameter' not in (open5gs_hosts_file.content | b64decode)"
+
+- name: Nombres Diameter del EPC en /etc/hosts
+  ansible.builtin.blockinfile:
+    path: /etc/hosts
+    marker: "# {mark} LAB4G Diameter (Ansible)"
+    block: "{{ lookup('ansible.builtin.template', lab_config_dir + '/hosts/hosts.lab4g-diameter.j2') }}"
+
+- name: Servicios del EPC habilitados y arrancados
+  ansible.builtin.systemd_service:
+    name: "open5gs-{{ item }}"
+    state: started
+    enabled: true
+  loop: "{{ open5gs_epc_services }}"
+
+- name: Reiniciar el EPC ahora si ha cambiado algo (antes de configurar el IMS)
+  ansible.builtin.meta: flush_handlers

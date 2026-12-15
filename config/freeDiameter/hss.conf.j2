@@ -16,12 +16,12 @@
 # This must be a valid FQDN that resolves to the local host.
 # Default: hostname's FQDN
 #Identity = "aaa.koganei.freediameter.net";
-Identity = "hss.epc.mnc001.mcc001.3gppnetwork.org";
+Identity = "hss.{{ lab_epc_domain }}";
 
 # The Diameter Realm of this daemon.
 # Default: the domain part of Identity (after the first dot).
 #Realm = "koganei.freediameter.net";
-Realm = "epc.mnc001.mcc001.3gppnetwork.org";
+Realm = "{{ lab_epc_domain }}";
 SecPort = 0;
 
 ##############################################################
@@ -262,6 +262,6 @@ LoadExtension = "/usr/lib/x86_64-linux-gnu/freeDiameter/dict_dcca_3gpp.fdx";
 # Examples:
 #ConnectPeer = "aaa.wide.ad.jp";
 #ConnectPeer = "old.diameter.serv" { TcTimer = 60; TLS_old_method; No_SCTP; Port=3868; } ;
-ConnectPeer = "mme.epc.mnc001.mcc001.3gppnetwork.org" { ConnectTo = "127.0.0.2"; No_TLS; };
+ConnectPeer = "mme.{{ lab_epc_domain }}" { ConnectTo = "127.0.0.2"; No_TLS; };
 
 ##############################################################
