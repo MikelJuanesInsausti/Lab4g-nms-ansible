@@ -28,7 +28,10 @@ Cambios que el NMS hace en el core:
    - "Upstream DNS (internet forwarding)" = `8.8.8.8, 8.8.4.4` → guardar.
    - Después, botón del aviso "System resolver bypasses BIND".
 4. **IMS / VoLTE → Subscriber Sync** (copia los abonados con MSISDN de Open5GS a PyHSS).
-5. **Abonados:** el APN `ims` debe tener las reglas PCC **QCI 1** (voz) y **QCI 2** (vídeo). En el NMS, la opción **"Add IMS APN session"** del formulario de abonados ya las incluye.
+5. **Alta de abonados (lo que harán los alumnos):** **Subscribers → + Add Subscriber**.
+   - Rellenar IMSI, K, OPc y **MSISDN**. El MSISDN es obligatorio para el IMS, porque es el número de teléfono.
+   - El formulario ya trae el APN `internet`. Pulsar **solo "+ IMS APN"**: crea el APN `ims` (QCI 5) con las reglas PCC **QCI 1** (voz) y **QCI 2** (vídeo). Si se pulsa también "+ Internet APN", el APN `internet` queda duplicado.
+   - Guardar. El abonado aparece en PyHSS (IMS) sin más pasos; si no aparece, usar **IMS / VoLTE → Subscriber Sync**.
 
 Las mismas acciones existen en la API del NMS (`/api/ims/install`, `/api/ims/configure`, `/api/ims/sync-subscribers` y las rutas de `/api/bind`). Son las que usará Ansible en la Fase 3.
 
@@ -71,7 +74,7 @@ Comprobado:
 | PA-IMS.2 P-CSCF en la PDN ims | ✅ El SMF entrega la P-CSCF; DNS IMS resuelve NAPTR/SRV |
 | PA-IMS.3 Registro IMS | ✅ `state: registered` en la S-CSCF para los 2 IMPU, con IPsec (sec-agree) |
 | PA-IMS.4 Llamada (repetida tras DT-09) | ✅ INVITE → 183 → **200 OK** → BYE. **Bearer dedicado creado en los dos UE** (`Bearer added EBI=7`) y liberado al colgar. El usuario confirma que la llamada funciona |
-| PA-IMS.5 Alta desde el NMS | ⏳ Pendiente de probar con un abonado nuevo y "Add IMS APN session" |
+| PA-IMS.5 Alta desde el NMS | ✅ Abonado `…8483` creado desde el NMS: en MongoDB con APN ims y QCI 1/2, y en PyHSS como abonado e IMS. Sin SIM física, la llamada a este número no se ha probado |
 
 **Observaciones:**
 - RTPengine registra `Too many packets in UDP receive queue`. Trabaja en espacio de usuario; el módulo de kernel para reenvío de RTP no está cargado. Con 2 llamadas no afecta, pero hay que revisarlo si se escala a un aula completa.
