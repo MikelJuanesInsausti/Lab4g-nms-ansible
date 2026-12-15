@@ -8,7 +8,8 @@ Laboratorio docente 4G LTE reproducible:
 - **Radio:** eNodeB Baicells real.
 - **Automatización:** Ansible.
 
-> **Estado: Fase 3 completada (2026-12-15).** EPC Open5GS 2.8.0 (solo 4G), MongoDB 8.0 y NMS desplegados y validados en la VM. Siguiente: conexión del eNodeB (la hace el usuario) e IMS (Fase 4, requiere aprobación).
+> **Estado: Fase 1 completada (2026-12-15).** Core LTE operativo: Open5GS 2.8.0 (solo EPC), MongoDB 8.0 y NMS en la VM; eNodeB Baicells conectado; 2 móviles registrados y navegando.
+> **Siguiente: Fase 2, IMS/VoLTE** con el módulo IMS del NMS. Después, Fase 3: Ansible. Ver [docs/plan-fases.md](docs/plan-fases.md).
 
 ## Documentación
 
@@ -23,8 +24,8 @@ Laboratorio docente 4G LTE reproducible:
 | [docs/seguridad.md](docs/seguridad.md) | Gestión de secretos, riesgos y copias de seguridad |
 | [docs/plan-fases.md](docs/plan-fases.md) | Fases y pruebas de aceptación |
 | [docs/pendientes.md](docs/pendientes.md) | Información pendiente del usuario |
-| [docs/informe-fase2.md](docs/informe-fase2.md) | Informe de preparación del servidor (Fase 2) |
-| [docs/instalacion.md](docs/instalacion.md) | Instalación manual validada (Fase 3) y parámetros para el eNodeB |
+| [docs/informe-preparacion-servidor.md](docs/informe-preparacion-servidor.md) | Informe de preparación del servidor |
+| [docs/instalacion.md](docs/instalacion.md) | Instalación manual validada (Fase 1) y parámetros para el eNodeB |
 
 `docs/troubleshooting.md` se escribirá cuando aparezcan incidencias reales. `config/` guarda la configuración aplicada en forma de plantillas (sin IP real ni secretos), como base de los roles de Ansible.
 
@@ -33,10 +34,10 @@ Laboratorio docente 4G LTE reproducible:
 - **Open5GS 2.8.x nativo** (PPA oficial, Ubuntu 24.04): MME, HSS, PCRF, SGW-C/U y SMF/UPF (que hacen de PGW-C/U).
 - **MongoDB 8.0** nativa. Requiere que la CPU de la VM exponga AVX.
 - **NMS**: `paulmataruso/open5gs-nms` en Docker Compose. Es de terceros y está en beta; **confirmado por el usuario**. La WebUI oficial queda como plan B.
-- **IMS**: Kamailio P/I/S-CSCF, PyHSS, RTPengine y BIND en contenedores (Fase 4).
+- **IMS**: módulo IMS del NMS (Kamailio P/I/S-CSCF, PyHSS, RTPengine, BIND9), con los abonados gestionados desde el NMS (Fase 2).
 - **Dos APN**: `internet` (10.45.0.0/16, con NAT) e `ims` (10.46.0.0/16, solo IPv4).
 - **Monitorización**: Prometheus + Grafana con las métricas nativas de Open5GS.
-- **Ansible**: roles por componente y `site.yml` con playbooks por fase (Fase 6).
+- **Ansible**: roles por componente y `site.yml`; el alumno solo ejecuta el playbook (Fase 3).
 
 ## Estructura del repositorio
 
@@ -48,7 +49,7 @@ Laboratorio docente 4G LTE reproducible:
 ├── .gitignore            # excluye secretos, inventarios reales, pcaps y datos SIM
 ├── .env.example          # plantilla, sin valores reales
 ├── docs/                 # documentación del proyecto
-├── config/               # configuración aplicada en la Fase 3 (plantillas .j2)
+├── config/               # configuración aplicada en la Fase 1 (plantillas .j2)
 └── ansible/
     ├── ansible.cfg
     ├── inventory/hosts.example.yml

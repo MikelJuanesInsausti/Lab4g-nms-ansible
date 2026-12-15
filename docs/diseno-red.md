@@ -40,7 +40,7 @@
 | GenieACS (TR-069) | TCP 7547 (CWMP) y 7557 (NBI) | eNB → VM | Solo red S1/gestión del eNB |
 | SSH | TCP 22 | Portátil → VM | Solo LAN, con clave |
 
-## 3. Reglas de firewall propuestas (se aplicarán en la Fase 2/3, con autorización)
+## 3. Reglas de firewall (aplicadas en la Fase 1; ver `instalacion.md`)
 
 - Política por defecto: denegar la entrada.
 - Permitir SSH, WebUI, NMS y Grafana **solo desde la subred de gestión**.

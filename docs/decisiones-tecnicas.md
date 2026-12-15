@@ -39,24 +39,26 @@ Estado posible de cada decisión: **Propuesta** (pendiente de aprobación), **Ac
 2. **WebUI oficial** (solo abonados) + Grafana. Menos funcionalidad, menos riesgo.
 3. Las dos: WebUI oficial como respaldo y NMS como herramienta docente.
 
-**Propuesta:** opción 1 en la Fase 3, **fijada a un commit concreto** y con la WebUI oficial como plan B. El usuario debe confirmar que este repositorio es el NMS que quiere usar.
+**Propuesta:** opción 1, **fijada a un commit concreto** y con la WebUI oficial como plan B. El usuario debe confirmar que este repositorio es el NMS que quiere usar.
 
 ---
 
 ## DT-03 — IMS con Kamailio en contenedores
-**Estado:** Propuesta (se decide en la Fase 4)
+**Estado:** **Aceptada la opción A** (2026-12-15): módulo IMS del NMS, para gestionar los abonados EPC e IMS desde una sola interfaz
 
 **Opciones:**
 - **A.** Módulo IMS del propio NMS (beta; la afirmación de que funciona es del autor).
 - **B.** Solo los servicios IMS de `docker_open5gs` (Kamailio P/I/S-CSCF, PyHSS, RTPengine, BIND, MySQL), conectados al EPC nativo. Es la ruta documentada por Open5GS (tutorial 03).
 - **C.** Kamailio nativo (tutorial 02). Está basado en Kamailio 5.3 y FHoSS, que son antiguos.
 
-**Propuesta:** evaluar A frente a B en la Fase 4. La opción B es la de referencia por estar documentada oficialmente. OpenSIPS IMS se descarta por estar menos documentado.
+**Decisión:** opción A. El usuario prefiere gestionarlo todo desde el NMS. El módulo instala en el **host** (no en Docker) Kamailio 6.0.x (lo compila), PyHSS (desde GitHub), RTPengine, BIND9, MariaDB y Redis, y sincroniza los abonados de Open5GS con PyHSS.
+
+**Riesgos:** está en beta; necesita ~60 GB de disco y compilar; la instalación se lanza desde la interfaz o la API del NMS, lo que complica reproducirla con Ansible (en la Fase 3 se automatizará llamando a la API del NMS). La opción B (docker_open5gs) queda como plan B.
 
 ---
 
 ## DT-04 — MongoDB nativa 8.0
-**Estado:** Propuesta. La CPU de la VM está en modo `host` (el usuario confirma que MongoDB funciona); AVX se verifica en la Fase 2
+**Estado:** Propuesta. La CPU de la VM está en modo `host` (el usuario confirma que MongoDB funciona); AVX/AVX2 verificados en la preparación del servidor
 
 - Open5GS y el NMS esperan MongoDB en `127.0.0.1:27017`.
 - **Riesgo:** MongoDB 5 o superior exige **AVX**. En Proxmox, la CPU de la VM debe exponer AVX (tipo `host` o `x86-64-v3`). Se comprobará en la Fase 2. Si no hay AVX, la alternativa es MongoDB 4.4, que está fuera de soporte.
@@ -71,7 +73,7 @@ Estado posible de cada decisión: **Propuesta** (pendiente de aprobación), **Ac
 **Playbooks:**
 - `site.yml` importa los playbooks de cada fase (`00-preflight.yml`, `10-base.yml`, `20-epc.yml`, `30-nms.yml`, `40-ims.yml`, `50-monitoring.yml` y `90-validate.yml`).
 - Los secretos se gestionan con Ansible Vault.
-- Los roles **se escribirán en la Fase 6**, a partir del despliegue manual ya validado (lo pide la especificación). Hasta entonces solo se versiona el esqueleto (`ansible.cfg`, inventario y variables de ejemplo).
+- Los roles **se escribirán en la Fase 3**, a partir del despliegue manual ya validado (lo pide la especificación). Hasta entonces solo se versiona el esqueleto (`ansible.cfg`, inventario y variables de ejemplo).
 
 ---
 

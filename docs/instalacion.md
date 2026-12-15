@@ -1,6 +1,6 @@
-# Instalación manual validada (Fase 3)
+# Instalación manual validada (Fase 1)
 
-Registro de los pasos ejecutados en la VM de laboratorio el **2026-12-15**. Es la base de los roles de Ansible de la Fase 6. Todos los comandos se ejecutan como `agente` con `sudo`.
+Registro de los pasos ejecutados en la VM de laboratorio el **2026-12-15**. Es la base de los roles de Ansible de la Fase 3. Todos los comandos se ejecutan como `agente` con `sudo`.
 
 > Variables usadas: `IP_VM` = IP de la VM en `192.168.168.0/24` (en el inventario local); `LAN=192.168.168.0/24`.
 
@@ -46,7 +46,7 @@ El UPF corre como el usuario `open5gs` y **no puede crear interfaces TUN**: daba
 - `/etc/sysctl.d/90-lab4g.conf`: `net.ipv4.ip_forward=1`.
 - NAT en `/etc/ufw/before.rules` (tabla `*nat`): `-A POSTROUTING -s 10.45.0.0/16 ! -o ogstun -j MASQUERADE`.
 - SCTP en `/etc/ufw/before.rules`, porque la línea de comandos de ufw no admite `proto sctp`: `-A ufw-before-input -p sctp -s 192.168.168.0/24 --dport 36412 -j ACCEPT`.
-- ufw (estaba **inactivo** antes de la Fase 3):
+- ufw (estaba **inactivo** antes de la instalación):
   - Por defecto: deny incoming, allow outgoing, deny routed.
   - Entrada desde la LAN: 22/tcp, 2152/udp, 8888/tcp, 3000/tcp, 9999/tcp y 7547/tcp.
   - Entrada por `ogstun` y `ogstun2`.
@@ -81,7 +81,7 @@ sudo docker logs open5gs-nms-backend 2>&1 | grep -A4 "FIRST RUN"
 Se insertan en MongoDB (`open5gs.subscribers`) con el mismo esquema que la WebUI, con `updateOne(..., {upsert:true})` para que sea idempotente:
 - 2 IMSI de prueba, PLMN 001/01, K/OPc de prueba y AMF `8000`. Los datos están en `sims/subscribers.csv`, que **no se versiona**.
 - Sesiones: `internet` (IPv4v6, QCI 9, ARP 8) e `ims` (IPv4, QCI 5, ARP 1).
-- MSISDN: **pendiente**. Hará falta para el IMS en la Fase 4.
+- MSISDN asignados (en `sims/`, no versionado). Necesarios para el IMS (Fase 2).
 
 ## 6. Parámetros para configurar el eNodeB (los aplica el usuario)
 | Parámetro | Valor |

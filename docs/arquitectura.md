@@ -8,7 +8,7 @@ Una única VM Ubuntu 24.04 (Proxmox) aloja tres bloques:
 
 1. **EPC 4G Open5GS v2.8.x**, instalado de forma **nativa** desde el PPA oficial y gestionado por systemd.
 2. **NMS (open5gs-nms)** en Docker Compose. Administra la instalación nativa de Open5GS. **[P]** Su uso está pendiente de confirmación del usuario.
-3. **IMS** (Kamailio P/I/S-CSCF, HSS IMS, RTPengine, DNS) en contenedores. Se desplegará en la Fase 4.
+3. **IMS** (Kamailio P/I/S-CSCF, PyHSS, RTPengine, BIND9, MariaDB) instalado **en el host por el módulo IMS del NMS**. Se desplegará en la Fase 2.
 
 El eNodeB Baicells se conecta por una red S1 dedicada (VLAN o puerto físico). Los UE salen a Internet con NAT en la VM.
 
@@ -33,7 +33,7 @@ flowchart LR
       UPF["UPF (PGW-U)<br/>ogstun / ogstun2"]
       DB[("MongoDB")]
     end
-    subgraph IMS["IMS (Docker, Fase 4)"]
+    subgraph IMS["IMS (host, instalado por el NMS; Fase 2)"]
       PCSCF["P-CSCF"]
       ICSCF["I-CSCF"]
       SCSCF["S-CSCF"]

@@ -34,7 +34,7 @@
 | R-09 | Programar SIM con claves ADM/KIC/KID erróneas inutiliza la tarjeta | Medio | Procedimiento documentado; no ejecutar sin confirmación |
 | R-10 | `cookie_secure=false` en el NMS (HTTP sin TLS) | Bajo-medio | TLS con el `cert-init` o un proxy; tráfico solo en LAN |
 
-## 4. Copias de seguridad previstas (antes de cada cambio en la Fase 3 y siguientes)
+## 4. Copias de seguridad previstas (antes de cada cambio en el sistema)
 - `/etc/open5gs/` (tar con fecha).
 - `mongodump` de la base `open5gs`.
 - Base de datos del IMS (MySQL/MariaDB).
