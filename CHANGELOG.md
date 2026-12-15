@@ -2,17 +2,30 @@
 
 ## [Unreleased]
 
-### Añadido — Fase 3 (EPC + NMS), 2026-12-15
+## [fase1] — 2026-12-15 — Core LTE operativo
+
+> Agrupa las fases originales 1, 2, 3 y 5 de PROJECT_SPEC. Ver la renumeración en `docs/plan-fases.md`.
+
+### Añadido — Radio
+- eNodeB Baicells conectado (S1 Setup correcto); attach y navegación de 2 UE validados.
+- MSISDN asignados a los abonados de prueba.
+
+### Cambiado
+- Plan reorganizado en 3 fases: core LTE, IMS y Ansible. Las pruebas pasan a identificarse por área (`PA-SRV`, `PA-EPC`, `PA-RAN`, `PA-IMS`, `PA-ANS`).
+- `docs/informe-fase2.md` pasa a llamarse `docs/informe-preparacion-servidor.md`.
+- DT-03 aceptada: el IMS se instalará con el módulo del NMS.
+
+### Añadido — Core EPC + NMS
 - MongoDB 8.0.40, Open5GS 2.8.0 (solo EPC; NF de 5GC y SBI del SMF desactivados) y NMS paulmataruso (commit 2d4dbeb) desplegados en la VM.
 - Servicio `lab4g-ogstun` para las interfaces TUN de los APN internet e ims.
 - ufw activado con reglas limitadas a la LAN, NAT del APN internet y regla SCTP para S1-MME.
 - 2 abonados de prueba (internet + ims).
 - `docs/instalacion.md` y plantillas en `config/`. Resultados de las pruebas en `docs/plan-fases.md`.
 
-### Añadido — Fase 2 (preparación, solo lectura), 2026-12-15
-- Informe de preparación de la VM (`docs/informe-fase2.md`): 1 vCPU (insuficiente), AVX presente, IP por DHCP, sudo con contraseña.
+### Añadido — Preparación del servidor (solo lectura)
+- Informe de preparación de la VM (`docs/informe-preparacion-servidor.md`): 1 vCPU (insuficiente), AVX presente, IP por DHCP, sudo con contraseña.
 
-### Añadido — Fase 1 (investigación y diseño), 2026-12-15
+### Añadido — Investigación y diseño
 - Investigación del NMS `paulmataruso/open5gs-nms`, Open5GS 2.8.0, IMS (Kamailio/PyHSS), Baicells y marco regulatorio español (`docs/investigacion.md`).
 - Arquitectura propuesta con diagrama Mermaid (`docs/arquitectura.md`).
 - Decisiones técnicas DT-01 a DT-08 (`docs/decisiones-tecnicas.md`).

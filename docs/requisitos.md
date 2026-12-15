@@ -12,7 +12,7 @@
 | Kernel | Módulo `sctp` cargado, TUN disponible | Además `xfrm`/IPsec para la P-CSCF | Docs de Open5GS / docker_open5gs |
 | Internet | Sí (paquetes y builds) | Sí | — |
 
-**[P]** Pendiente de comprobar en la Fase 2: CPU real (flag AVX), RAM, disco, interfaces y versión de kernel.
+Comprobado en la preparación del servidor: ver `informe-preparacion-servidor.md`.
 
 ## 2. Matriz de compatibilidad y dependencias
 
