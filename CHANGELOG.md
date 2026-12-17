@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+### Añadido — Fase 3 (Ansible), completada 2026-12-17
+- `ansible/site.yml` con los roles base, mongodb, open5gs, docker, nms, subscribers, ims y verify. El IMS se instala y configura con la API del NMS; la IP sale del inventario.
+- Plantillas con PLMN y dominios derivados de variables (`lab_epc_domain`, `lab_ims_domain`).
+- `docs/ansible.md`.
+- Validado con `--check --diff` contra la VM de la Fase 2: las plantillas coinciden con la configuración en marcha.
+- Instalación desde cero en una VM Ubuntu 24.04 limpia: `failed=0` en unos 8 min; la segunda ejecución da `changed=0`. Servicios, puertos y enlaces Diameter (MME-HSS, SMF-PCRF, PCRF-P-CSCF) verificados.
+- `ansible/tools/crear-vault.sh`: crea `vault.yml` cifrado pidiendo solo la contraseña del NMS.
+- Llamada VoLTE entre 2 móviles con el eNodeB apuntando al core instalado por Ansible.
+- `docs/guia-alumno.md`: guía paso a paso para el alumno (de VM vacía a llamada), ejecutando Ansible en la propia VM.
+- `ansible/inventory/hosts.local.example.yml`: inventario para el modo "todo en la misma VM" (`ansible_connection: local`), probado con `changed=0`.
+
+### Corregido — Fase 3
+- Rol `nms`: `docker compose up` ya no marca cambios por los contenedores `*-init` (one-shot).
+- Rol `subscribers`: ignora comentarios (`#`) y líneas vacías del CSV y descarta filas sin IMSI válido (antes un comentario inicial creaba un abonado vacío).
+
 ### Añadido — Fase 2 (IMS/VoLTE), en curso
 - IMS instalado con el módulo del NMS (Kamailio 5.8, PyHSS, RTPengine, BIND9). Registro IMS y llamada VoLTE con bearer QCI 1 funcionando.
 - `docs/ims.md`: procedimiento y 6 problemas resueltos (UPF duplicado, dependencias de PyHSS, resolución DNS, RTPengine sin reiniciar, realm Rx, reglas PCC).

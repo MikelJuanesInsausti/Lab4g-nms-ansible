@@ -1,0 +1,88 @@
+---
+- name: Paquetes base
+  ansible.builtin.apt:
+    name: [curl, gnupg, ca-certificates, git, jq, ufw, iptables, software-properties-common]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Reenvío IPv4 (los UE salen a Internet a través del core)
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/90-lab4g.conf
+    content: "net.ipv4.ip_forward=1\n"
+    mode: "0644"
+  notify: Aplicar sysctl
+
+# --- ufw: política por defecto y reglas (solo desde la LAN) ---
+- name: ufw - política por defecto
+  community.general.ufw:
+    direction: "{{ item.direction }}"
+    default: "{{ item.policy }}"
+  loop:
+    - { direction: incoming, policy: deny }
+    - { direction: outgoing, policy: allow }
+    - { direction: routed, policy: deny }
+
+- name: ufw - puertos permitidos desde la LAN
+  community.general.ufw:
+    rule: allow
+    port: "{{ item.port }}"
+    proto: "{{ item.proto }}"
+    from_ip: "{{ lab_lan_cidr }}"
+    comment: "{{ item.comment }}"
+  loop: "{{ base_lan_ports }}"
+
+- name: ufw - entrada desde los APN (UE)
+  community.general.ufw:
+    rule: allow
+    direction: in
+    interface: "{{ item.name }}"
+    comment: "{{ item.comment }}"
+  loop:
+    - { name: ogstun, comment: "UE APN internet" }
+    - { name: ogstun2, comment: "UE APN ims" }
+
+- name: ufw - reenvío UE <-> red de salida
+  community.general.ufw:
+    rule: allow
+    route: true
+    interface_in: "{{ item.in }}"
+    interface_out: "{{ item.out }}"
+    comment: "{{ item.comment }}"
+  loop:
+    - { in: ogstun, out: "{{ lab_s1_interface }}", comment: "UE internet -> LAN/Internet" }
+    - { in: "{{ lab_s1_interface }}", out: ogstun, comment: "retorno a UE" }
+
+# ufw no admite "proto sctp" ni NAT en la línea de comandos: van en before.rules.
+# Si la regla NAT ya existe (p. ej. añadida a mano en la Fase 1) no se duplica.
+- name: ufw - ¿existe ya la regla NAT?
+  ansible.builtin.command: grep -q -- '-A POSTROUTING -s 10.45.0.0/16 ! -o ogstun -j MASQUERADE' /etc/ufw/before.rules
+  register: base_nat_grep
+  changed_when: false
+  failed_when: base_nat_grep.rc > 1
+  check_mode: false
+
+- name: ufw - NAT del APN internet (before.rules)
+  ansible.builtin.blockinfile:
+    path: /etc/ufw/before.rules
+    marker: "# {mark} LAB4G NAT (Ansible)"
+    insertbefore: '^\*filter'
+    block: |
+      *nat
+      :POSTROUTING ACCEPT [0:0]
+      -A POSTROUTING -s 10.45.0.0/16 ! -o ogstun -j MASQUERADE
+      COMMIT
+  when: base_nat_grep.rc == 1
+  notify: Recargar ufw
+
+- name: ufw - S1-MME (SCTP 36412) solo desde la LAN
+  ansible.builtin.lineinfile:
+    path: /etc/ufw/before.rules
+    regexp: '^-A ufw-before-input -p sctp .*--dport 36412'
+    line: "-A ufw-before-input -p sctp -s {{ lab_lan_cidr }} --dport 36412 -j ACCEPT"
+    insertafter: '^-A ufw-before-input -i lo -j ACCEPT'
+  notify: Recargar ufw
+
+- name: ufw - activar
+  community.general.ufw:
+    state: enabled

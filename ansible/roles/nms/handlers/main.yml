@@ -1,0 +1,6 @@
+---
+- name: Recrear NMS
+  ansible.builtin.command:
+    cmd: "docker compose up -d --force-recreate {{ nms_compose_services | join(' ') }}"
+    chdir: "{{ nms_dir }}"
+  changed_when: true

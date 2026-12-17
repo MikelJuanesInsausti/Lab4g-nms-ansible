@@ -8,8 +8,8 @@ Laboratorio docente 4G LTE reproducible:
 - **Radio:** eNodeB Baicells real.
 - **Automatización:** Ansible.
 
-> **Estado: Fase 1 completada (2026-12-15).** Core LTE operativo: Open5GS 2.8.0 (solo EPC), MongoDB 8.0 y NMS en la VM; eNodeB Baicells conectado; 2 móviles registrados y navegando.
-> **Siguiente: Fase 2, IMS/VoLTE** con el módulo IMS del NMS. Después, Fase 3: Ansible. Ver [docs/plan-fases.md](docs/plan-fases.md).
+> **Estado (2026-12-17): Fases 1-3 completadas.** Core LTE (Open5GS 2.8 EPC) + NMS + IMS/VoLTE desplegados con un solo playbook de Ansible en una VM limpia; eNodeB Baicells conectado y llamadas VoLTE entre móviles funcionando.
+> **Para montarlo desde cero:** [docs/guia-alumno.md](docs/guia-alumno.md). Ver también [docs/plan-fases.md](docs/plan-fases.md).
 
 ## Documentación
 
@@ -27,6 +27,8 @@ Laboratorio docente 4G LTE reproducible:
 | [docs/informe-preparacion-servidor.md](docs/informe-preparacion-servidor.md) | Informe de preparación del servidor |
 | [docs/instalacion.md](docs/instalacion.md) | Instalación manual validada (Fase 1) y parámetros para el eNodeB |
 | [docs/ims.md](docs/ims.md) | IMS/VoLTE con el módulo del NMS (Fase 2): procedimiento, problemas y soluciones |
+| [docs/ansible.md](docs/ansible.md) | Despliegue automático con Ansible (Fase 3): requisitos, uso y roles |
+| [docs/guia-alumno.md](docs/guia-alumno.md) | Guía paso a paso para el alumno: de una VM vacía a una llamada VoLTE |
 
 `docs/troubleshooting.md` se escribirá cuando aparezcan incidencias reales. `config/` guarda la configuración aplicada en forma de plantillas (sin IP real ni secretos), como base de los roles de Ansible.
 

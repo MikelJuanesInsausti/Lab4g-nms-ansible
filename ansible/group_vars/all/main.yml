@@ -1,24 +1,41 @@
 ---
-# Variables no sensibles del laboratorio (valores de prueba).
-# Los secretos van en vault.yml (cifrado con ansible-vault), ver vault.yml.example.
+# Variables no sensibles del laboratorio. Los secretos van en vault.yml (ansible-vault).
+# Normalmente solo hay que cambiar el inventario (IP de cada core).
 
+# --- PLMN ---
 lab_plmn:
   mcc: "001"
   mnc: "01"
 lab_tac: 1
+lab_network_name: Lab4G
 
-# Interfaz de la VM hacia la red del eNodeB (S1-MME / S1-U). Pendiente.
-lab_s1_interface: "ens18"
-lab_s1_ip: "{{ ansible_host }}"   # S1-MME/S1-U en la IP de la VM (red plana)
+# Derivadas (no tocar)
+lab_mnc3: "{{ '%03d' % (lab_plmn.mnc | int) }}"
+lab_epc_domain: "epc.mnc{{ lab_mnc3 }}.mcc{{ lab_plmn.mcc }}.3gppnetwork.org"
+lab_ims_domain: "ims.mnc{{ lab_mnc3 }}.mcc{{ lab_plmn.mcc }}.3gppnetwork.org"
 
-apns:
-  - name: internet
-    subnet: 10.45.0.0/16
-    gateway: 10.45.0.1
-    dns: ["8.8.8.8", "1.1.1.1"]
-  - name: ims
-    subnet: 10.46.0.0/16
-    gateway: 10.46.0.1
-    # DNS/P-CSCF del IMS: se definirá en la Fase 4
+# --- Red ---
+# IP de la VM = S1-MME, S1-U, P-CSCF, RTPengine y DNS del IMS (red plana).
+lab_s1_ip: "{{ ansible_host }}"
+lab_s1_interface: "{{ ansible_default_ipv4.interface }}"
+# Red desde la que se permite gestión, S1 y TR-069 (por defecto, la red de la VM).
+lab_lan_cidr: "{{ ansible_default_ipv4.network }}/{{ ansible_default_ipv4.prefix }}"
+lab_dns_forwarders: ["8.8.8.8", "8.8.4.4"]
 
-ims_domain: "ims.mnc001.mcc001.3gppnetwork.org"
+# --- Ficheros de configuración versionados (fuente de las plantillas) ---
+lab_config_dir: "{{ playbook_dir }}/../config"
+
+# --- Abonados de prueba (opcional, NO versionado) ---
+# CSV con columnas imsi,msisdn,k,opc,apns  (apns: internet;ims)
+lab_subscribers_csv: "{{ playbook_dir }}/../sims/subscribers.csv"
+
+# --- NMS ---
+nms_repo: https://github.com/paulmataruso/open5gs-nms.git
+nms_version: 2d4dbeb334460d8976a1f25f8b5adde27b4d511c   # validado en Fase 1-2
+nms_dir: /opt/open5gs-nms
+nms_url: http://127.0.0.1:8888
+nms_admin_user: admin
+nms_compose_services: [nginx, backend, frontend, prometheus, grafana, genieacs]
+
+# --- IMS ---
+ims_force_configure: false   # true = repetir "Apply Changes & Restart IMS" aunque no haya cambios

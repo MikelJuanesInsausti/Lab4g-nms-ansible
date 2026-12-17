@@ -1,0 +1,13 @@
+---
+# Dependencias que el instalador de PyHSS del NMS no trae: sin ellas pip no compila
+# mysqlclient/pysctp y los servicios pyhss-* entran en bucle (docs/ims.md, problema 2).
+ims_build_deps: [libmariadb-dev, libmariadb-dev-compat, pkg-config, build-essential, python3-dev, libsctp-dev]
+
+ims_configure_body:
+  pcscfIp: "{{ lab_s1_ip }}"
+  rtpEngineIp: "{{ lab_s1_ip }}"
+  dnsIp: "{{ lab_s1_ip }}"
+  mcc: "{{ lab_plmn.mcc }}"
+  mnc: "{{ lab_plmn.mnc }}"
+
+ims_services: [kamailio-pcscf, kamailio-icscf, kamailio-scscf, rtpengine-daemon, bind9, mariadb, redis-server, pyhss-diameter, pyhss-hss, pyhss-api, pyhss-metrics]

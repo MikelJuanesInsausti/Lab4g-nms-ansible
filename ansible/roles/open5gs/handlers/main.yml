@@ -1,0 +1,13 @@
+---
+- name: Reiniciar ogstun
+  ansible.builtin.systemd_service:
+    name: lab4g-ogstun
+    state: restarted
+    daemon_reload: true
+
+# Orden: HSS y PCRF antes que SMF y MME (peers Diameter), UPF antes que SMF (PFCP).
+- name: Reiniciar EPC
+  ansible.builtin.systemd_service:
+    name: "open5gs-{{ item }}"
+    state: restarted
+  loop: "{{ open5gs_epc_services }}"

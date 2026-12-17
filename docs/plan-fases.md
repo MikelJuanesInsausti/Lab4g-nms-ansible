@@ -16,7 +16,7 @@ Cada fase **requiere aprobación expresa** del usuario antes de empezar.
 |---|---|---|---|
 | **1. Core LTE operativo** | Investigación y diseño, preparación de la VM, MongoDB, Open5GS (solo EPC), NMS, conexión del eNodeB Baicells, attach y datos de 2 UE | ✅ Completada (2026-12-15) | `fase1-investigacion` (PR #1) + `fase1-cierre` |
 | **2. IMS / VoLTE** | Módulo IMS del NMS (Kamailio P/I/S-CSCF, PyHSS, RTPengine, BIND9, MariaDB), abonados IMS desde el NMS, registro y llamadas | ✅ Completada (PA-IMS.1-5) | `fase2-ims` |
-| **3. Ansible** | Roles y playbooks a partir del despliegue validado, idempotencia, instalación desde cero y recuperación | Pendiente | `fase3-ansible` |
+| **3. Ansible** | Roles y playbooks a partir del despliegue validado, idempotencia, instalación desde cero y recuperación | ✅ Completada (2026-12-17): VM limpia → llamada VoLTE (PA-ANS.1-3); `ansible-lint` pendiente | `fase3-ansible` |
 
 ---
 
@@ -91,3 +91,12 @@ Requisitos previos:
 | PA-ANS.2 | Una segunda ejecución da `changed=0` |
 | PA-ANS.3 | Cada componente se puede ejecutar por separado (`--tags` o playbooks por componente) |
 | PA-ANS.4 | `ansible-lint` sin errores. No hay secretos fuera de Vault. El alumno solo necesita `ansible-playbook ... -K` |
+
+**Resultados (2026-12-17), VM Ubuntu 24.04.3 limpia (4 vCPU, 7 GB, 60 GB):**
+
+| Prueba | Resultado |
+|---|---|
+| PA-ANS.1 | ✅ `failed=0` en ~8 min. Servicios, puertos y enlaces Diameter verificados. Con el eNodeB apuntando a la VM nueva (tras **reiniciarlo**), los 2 móviles hacen attach, registran en el IMS y se llaman por VoLTE |
+| PA-ANS.2 | ✅ Segunda ejecución `changed=0` (tras corregir el falso cambio de `docker compose up`) |
+| PA-ANS.3 | ✅ Roles con `--tags`; probados `subscribers,ims,verify` y `nms` por separado |
+| PA-ANS.4 | 🟡 Secretos solo en Vault (`tools/crear-vault.sh`); modo "todo en la misma VM" probado (`changed=0`). `ansible-lint` aún sin pasar |

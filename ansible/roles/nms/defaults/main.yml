@@ -1,0 +1,12 @@
+---
+nms_env_settings:
+  NMS_HOST: "{{ lab_s1_ip }}"
+  ENABLE_SMS_MODULE: "false"
+  ENABLE_VOWIFI_MODULE: "false"
+
+nms_env_secrets:
+  FIRST_RUN_PASSWORD: "{{ vault_nms_admin_password }}"
+  GF_ADMIN_PASSWORD: "{{ vault_grafana_admin_password }}"
+  SAS_ADMIN_PASSWORD: "{{ vault_sas_admin_password }}"
+  GENIEACS_UI_JWT_SECRET: "{{ vault_genieacs_jwt_secret }}"
+  RADIO_CREDENTIALS_KEY: "{{ vault_radio_credentials_key }}"

@@ -1,0 +1,37 @@
+---
+# Si el repositorio ya está configurado (p. ej. instalación manual de la Fase 1, con otra
+# ruta de clave) no se añade otro: apt fallaría por "Signed-By" contradictorios.
+- name: ¿Repositorio de MongoDB ya configurado?
+  ansible.builtin.shell: grep -rqs 'repo.mongodb.org' /etc/apt/sources.list /etc/apt/sources.list.d/
+  register: mongodb_repo_grep
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Clave del repositorio de MongoDB {{ mongodb_version }}
+  ansible.builtin.get_url:
+    url: "https://www.mongodb.org/static/pgp/server-{{ mongodb_version }}.asc"
+    dest: "/etc/apt/keyrings/mongodb-server-{{ mongodb_version }}.asc"
+    mode: "0644"
+  when: mongodb_repo_grep.rc != 0
+
+- name: Repositorio de MongoDB
+  ansible.builtin.apt_repository:
+    repo: >-
+      deb [arch=amd64,arm64 signed-by=/etc/apt/keyrings/mongodb-server-{{ mongodb_version }}.asc]
+      https://repo.mongodb.org/apt/ubuntu {{ ansible_distribution_release }}/mongodb-org/{{ mongodb_version }} multiverse
+    filename: "mongodb-org-{{ mongodb_version }}"
+    state: present
+  when: mongodb_repo_grep.rc != 0
+
+- name: Instalar MongoDB
+  ansible.builtin.apt:
+    name: mongodb-org
+    state: present
+    update_cache: true
+
+- name: MongoDB arrancado y habilitado (solo escucha en 127.0.0.1)
+  ansible.builtin.systemd_service:
+    name: mongod
+    state: started
+    enabled: true

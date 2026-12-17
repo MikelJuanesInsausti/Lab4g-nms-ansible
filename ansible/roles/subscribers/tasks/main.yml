@@ -1,0 +1,64 @@
+---
+# Abonados de prueba desde un CSV local NO versionado (sims/subscribers.csv):
+#   imsi,msisdn,k,opc,apns        (apns: internet;ims)
+# Mismo esquema que crea el NMS con "+ Add Subscriber" y "+ IMS APN".
+# Solo se crean los que NO existen: los ya creados (o editados en el NMS) no se tocan.
+# Es opcional: los alumnos dan de alta los suyos desde la web del NMS.
+- name: ¿Hay CSV de abonados?
+  ansible.builtin.stat:
+    path: "{{ lab_subscribers_csv }}"
+  delegate_to: localhost
+  become: false
+  register: subs_csv
+
+- name: Alta de abonados de prueba
+  when: subs_csv.stat.exists
+  block:
+    # Se ignoran comentarios (#) y líneas vacías, y solo se aceptan filas con IMSI numérico
+    # de 14-15 dígitos: así un CSV mal formado no crea abonados vacíos.
+    - name: Leer abonados del CSV
+      vars:
+        lab_newline: "\n"
+      ansible.builtin.set_fact:
+        subs_list: >-
+          {{ lookup('ansible.builtin.file', lab_subscribers_csv).splitlines()
+             | map('trim')
+             | reject('match', '#')
+             | reject('equalto', '')
+             | join(lab_newline)
+             | community.general.from_csv
+             | selectattr('imsi', 'defined')
+             | selectattr('imsi', 'match', '^[0-9]{14,15}$')
+             | list }}
+      no_log: true
+
+    - name: Filas válidas en el CSV
+      ansible.builtin.debug:
+        msg: "Abonados válidos en el CSV: {{ subs_list | length }}"
+
+    - name: Script de alta (temporal, contiene K/OPc)
+      ansible.builtin.template:
+        src: subscribers.js.j2
+        dest: /root/.lab4g-subscribers.js
+        mode: "0600"
+      no_log: true
+      changed_when: false
+
+    - name: Crear en MongoDB los abonados que falten
+      ansible.builtin.command: mongosh --quiet open5gs /root/.lab4g-subscribers.js
+      register: subs_result
+      changed_when: (subs_result.stdout | from_json).created | int > 0
+      check_mode: false
+      when: not ansible_check_mode
+
+    - name: Resultado
+      ansible.builtin.debug:
+        msg: "Abonados creados: {{ (subs_result.stdout | from_json).created }} (ya existían: {{ (subs_result.stdout | from_json).existing }})"
+      when: subs_result.stdout is defined
+
+  always:
+    - name: Borrar el script temporal
+      ansible.builtin.file:
+        path: /root/.lab4g-subscribers.js
+        state: absent
+      changed_when: false

@@ -1,0 +1,30 @@
+// Generado por Ansible (Lab4G). Temporal: se borra al terminar.
+const subs = {{ subs_list | to_json }};
+const kbps = v => ({ value: v, unit: 1 });
+const gbps1 = { uplink: { value: 1, unit: 3 }, downlink: { value: 1, unit: 3 } };
+const pcc = (qci, prio) => ({ qos: { index: qci,
+  arp: { priority_level: prio, pre_emption_capability: 2, pre_emption_vulnerability: 2 },
+  mbr: { downlink: kbps(128), uplink: kbps(128) }, gbr: { downlink: kbps(128), uplink: kbps(128) } } });
+const session = {
+  internet: { name: "internet", type: 3, ambr: gbps1,
+    qos: { index: 9, arp: { priority_level: 8, pre_emption_capability: 1, pre_emption_vulnerability: 1 } }, pcc_rule: [] },
+  ims: { name: "ims", type: 1, ambr: { uplink: kbps(1530), downlink: kbps(3850) },
+    qos: { index: 5, arp: { priority_level: 1, pre_emption_capability: 1, pre_emption_vulnerability: 1 } },
+    pcc_rule: [pcc(1, 2), pcc(2, 4)] },
+};
+let created = 0, existing = 0;
+for (const s of subs) {
+  if (!/^[0-9]{14,15}$/.test(s.imsi || "")) continue;
+  const apns = (s.apns || "internet;ims").split(";").map(a => a.trim()).filter(a => session[a]);
+  const doc = {
+    imsi: s.imsi, msisdn: s.msisdn ? [s.msisdn] : [],
+    security: { k: s.k, opc: s.opc, amf: "8000" },
+    ambr: gbps1, subscriber_status: 0, operator_determined_barring: 0, network_access_mode: 0,
+    subscribed_rau_tau_timer: 12, access_restriction_data: 32,
+    slice: [{ sst: 1, default_indicator: true, session: apns.map(a => session[a]) }],
+    schema_version: 1, __v: 0,
+  };
+  const r = db.subscribers.updateOne({ imsi: s.imsi }, { $setOnInsert: doc }, { upsert: true });
+  if (r.upsertedCount) created++; else existing++;
+}
+print(JSON.stringify({ created, existing }));
