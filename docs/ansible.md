@@ -20,8 +20,16 @@ Lo que en las Fases 1 y 2 se hizo a mano, incluidos los 6 arreglos de [`ims.md`]
 ```bash
 cd ansible
 cp inventory/hosts.example.yml inventory/hosts.yml       # poner la IP de cada core
-ansible-vault create group_vars/all/vault.yml            # copiar las claves de vault.yml.example
+
+# Contraseña del vault en un fichero fuera del repo (no se ve al teclear)
+read -rsp 'Vault password: ' p && printf '%s\n' "$p" > ~/.vault_pass_lab4g && chmod 600 ~/.vault_pass_lab4g && unset p
+
+# Crear vault.yml cifrado: pide solo la contraseña del admin del NMS y genera el resto
+tools/crear-vault.sh
 ```
+
+- `tools/crear-vault.sh` evita tener que editar el vault a mano. Si se prefiere el editor: `ansible-vault edit --vault-password-file ~/.vault_pass_lab4g group_vars/all/vault.yml` (claves en `vault.yml.example`). Al salir hay que **guardar**, o el vault queda vacío.
+- Para que el playbook no pida la contraseña de `sudo`, el usuario remoto necesita `NOPASSWD` (por ejemplo `/etc/sudoers.d/90-agente`). Si no, añadir `-K`.
 
 - `hosts.yml` y `vault.yml` **no se suben a Git** (están en `.gitignore`).
 - `vault_nms_admin_password` es la contraseña del usuario `admin` del NMS:
@@ -41,11 +49,12 @@ Solo se crean los abonados que no existen; los que ya están, o se han editado e
 
 ```bash
 cd ansible
-ansible-playbook site.yml --ask-vault-pass -K
+ansible-playbook site.yml --vault-password-file ~/.vault_pass_lab4g            # todos los cores del inventario
+ansible-playbook site.yml --vault-password-file ~/.vault_pass_lab4g --limit core2   # solo uno
 ```
 
 - `-K` pide la contraseña de `sudo`. No hace falta si el usuario tiene `NOPASSWD`.
-- **Primera instalación:** 30-45 min. Lo que más tarda es construir el NMS y compilar los módulos del IMS.
+- **Primera instalación:** unos 8 min en la prueba de referencia (i9 de 14.ª gen., 4 vCPU); en hardware más modesto, 30-45 min. Lo que más tarda es construir el NMS y compilar los módulos del IMS.
 - Volver a ejecutarlo es seguro (idempotente): solo cambia lo que no coincide.
 - Por partes: `--tags base,mongodb,open5gs,docker,nms,subscribers,ims,verify`.
 - Ver qué cambiaría sin tocar nada: `--check --diff`.

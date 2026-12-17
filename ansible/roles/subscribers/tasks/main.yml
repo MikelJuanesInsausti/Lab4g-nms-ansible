@@ -14,12 +14,27 @@
 - name: Alta de abonados de prueba
   when: subs_csv.stat.exists
   block:
+    # Se ignoran comentarios (#) y líneas vacías, y solo se aceptan filas con IMSI numérico
+    # de 14-15 dígitos: así un CSV mal formado no crea abonados vacíos.
     - name: Leer abonados del CSV
-      community.general.read_csv:
-        path: "{{ lab_subscribers_csv }}"
-      delegate_to: localhost
-      become: false
-      register: subs
+      vars:
+        lab_newline: "\n"
+      ansible.builtin.set_fact:
+        subs_list: >-
+          {{ lookup('ansible.builtin.file', lab_subscribers_csv).splitlines()
+             | map('trim')
+             | reject('match', '#')
+             | reject('equalto', '')
+             | join(lab_newline)
+             | community.general.from_csv
+             | selectattr('imsi', 'defined')
+             | selectattr('imsi', 'match', '^[0-9]{14,15}$')
+             | list }}
+      no_log: true
+
+    - name: Filas válidas en el CSV
+      ansible.builtin.debug:
+        msg: "Abonados válidos en el CSV: {{ subs_list | length }}"
 
     - name: Script de alta (temporal, contiene K/OPc)
       ansible.builtin.template:

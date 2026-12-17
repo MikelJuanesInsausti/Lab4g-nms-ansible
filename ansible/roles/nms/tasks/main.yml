@@ -68,7 +68,12 @@
     cmd: "docker compose up -d {{ nms_compose_services | join(' ') }}"
     chdir: "{{ nms_dir }}"
   register: nms_up
-  changed_when: nms_up.stderr is search('Creat|Recreat|Start')
+  # Los contenedores *-init son one-shot y "arrancan" en cada ejecución: no cuentan como cambio.
+  changed_when: >-
+    nms_up.stderr_lines
+    | reject('search', '-init ')
+    | select('search', 'Creat|Recreat|Started')
+    | list | length > 0
 
 - name: Aplicar cambios pendientes del NMS antes de usar su API
   ansible.builtin.meta: flush_handlers

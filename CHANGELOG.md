@@ -7,6 +7,12 @@
 - Plantillas con PLMN y dominios derivados de variables (`lab_epc_domain`, `lab_ims_domain`).
 - `docs/ansible.md`.
 - Validado con `--check --diff` contra la VM de la Fase 2: las plantillas coinciden con la configuración en marcha.
+- Instalación desde cero en una VM Ubuntu 24.04 limpia: `failed=0` en unos 8 min; la segunda ejecución da `changed=0`. Servicios, puertos y enlaces Diameter (MME-HSS, SMF-PCRF, PCRF-P-CSCF) verificados.
+- `ansible/tools/crear-vault.sh`: crea `vault.yml` cifrado pidiendo solo la contraseña del NMS.
+
+### Corregido — Fase 3
+- Rol `nms`: `docker compose up` ya no marca cambios por los contenedores `*-init` (one-shot).
+- Rol `subscribers`: ignora comentarios (`#`) y líneas vacías del CSV y descarta filas sin IMSI válido (antes un comentario inicial creaba un abonado vacío).
 
 ### Añadido — Fase 2 (IMS/VoLTE), en curso
 - IMS instalado con el módulo del NMS (Kamailio 5.8, PyHSS, RTPengine, BIND9). Registro IMS y llamada VoLTE con bearer QCI 1 funcionando.

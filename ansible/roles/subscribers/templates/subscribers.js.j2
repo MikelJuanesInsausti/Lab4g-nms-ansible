@@ -1,5 +1,5 @@
 // Generado por Ansible (Lab4G). Temporal: se borra al terminar.
-const subs = {{ subs.list | to_json }};
+const subs = {{ subs_list | to_json }};
 const kbps = v => ({ value: v, unit: 1 });
 const gbps1 = { uplink: { value: 1, unit: 3 }, downlink: { value: 1, unit: 3 } };
 const pcc = (qci, prio) => ({ qos: { index: qci,
@@ -14,6 +14,7 @@ const session = {
 };
 let created = 0, existing = 0;
 for (const s of subs) {
+  if (!/^[0-9]{14,15}$/.test(s.imsi || "")) continue;
   const apns = (s.apns || "internet;ims").split(";").map(a => a.trim()).filter(a => session[a]);
   const doc = {
     imsi: s.imsi, msisdn: s.msisdn ? [s.msisdn] : [],
