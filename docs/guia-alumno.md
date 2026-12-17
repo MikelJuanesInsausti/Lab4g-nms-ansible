@@ -23,16 +23,6 @@ Todo se hace **dentro de tu VM**, desde su terminal. No necesitas otro equipo.
 | Acceso al repositorio | URL de GitHub (y token), o un `.zip` | El código de Ansible |
 | Las **SIM** de prueba con sus IMSI, K y OPc | — | Para dar de alta los móviles |
 
-Comprueba la IP de tu VM:
-
-```bash
-ip -br a
-```
-
-Busca la interfaz que tiene la IP `192.168.168.X`. Si no la tiene, avisa al profesor antes de seguir.
-
----
-
 ## Paso 1. Instalar Ansible y Git
 
 ```bash
