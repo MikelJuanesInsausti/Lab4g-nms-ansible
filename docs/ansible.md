@@ -7,7 +7,7 @@ Un solo playbook instala y configura todo en una VM Ubuntu 24.04 limpia:
 
 Lo que en las Fases 1 y 2 se hizo a mano, incluidos los 6 arreglos de [`ims.md`](ims.md), queda automatizado. Para replicar el laboratorio en otro core **solo cambia la IP del inventario**.
 
-> **¿Eres alumno?** Sigue [guia-alumno.md](guia-alumno.md): todo desde la propia VM, paso a paso. Este documento es la referencia completa (varios cores desde un equipo de control, roles, limitaciones).
+> **¿Eres alumno?** Sigue [guia-alumno.md](guia-alumno.md): todo desde la propia VM, paso a paso. **¿Profesor con una VM por alumno?** Sigue [guia-profesor.md](guia-profesor.md). Este documento es la referencia completa (varios cores desde un equipo de control, roles, limitaciones).
 
 Dos formas de ejecutarlo:
 - **En la propia VM** (`ansible_connection: local`, inventario `hosts.local.example.yml`): no hace falta SSH ni un segundo equipo. Es la que usan los alumnos.

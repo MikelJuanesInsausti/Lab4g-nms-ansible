@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Añadido — Documentación
+- `docs/guia-profesor.md`: despliegue de una VM por alumno, en paralelo desde el equipo del profesor (plantilla en Proxmox, inventario, contraseñas y CSV por alumno en `host_vars/`, tandas, radio compartida). Patrones `--limit` y `host_vars` probados.
+- `.gitignore`: `ansible/host_vars/`.
+
 ### Añadido — Fase 3 (Ansible), completada 2026-12-17
 - `ansible/site.yml` con los roles base, mongodb, open5gs, docker, nms, subscribers, ims y verify. El IMS se instala y configura con la API del NMS; la IP sale del inventario.
 - Plantillas con PLMN y dominios derivados de variables (`lab_epc_domain`, `lab_ims_domain`).

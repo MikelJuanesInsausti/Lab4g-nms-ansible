@@ -20,6 +20,8 @@ subscribers*.csv
 # --- Inventarios reales (solo se versionan los .example) ---
 ansible/inventory/hosts.yml
 ansible/inventory/hosts.ini
+# Variables por VM (contraseñas y CSV de cada alumno)
+ansible/host_vars/
 !ansible/inventory/*.example.yml
 
 # --- Ansible ---
