@@ -7,13 +7,19 @@ Un solo playbook instala y configura todo en una VM Ubuntu 24.04 limpia:
 
 Lo que en las Fases 1 y 2 se hizo a mano, incluidos los 6 arreglos de [`ims.md`](ims.md), queda automatizado. Para replicar el laboratorio en otro core **solo cambia la IP del inventario**.
 
+> **¿Eres alumno?** Sigue [guia-alumno.md](guia-alumno.md): todo desde la propia VM, paso a paso. Este documento es la referencia completa (varios cores desde un equipo de control, roles, limitaciones).
+
+Dos formas de ejecutarlo:
+- **En la propia VM** (`ansible_connection: local`, inventario `hosts.local.example.yml`): no hace falta SSH ni un segundo equipo. Es la que usan los alumnos.
+- **Desde un equipo de control** por SSH (`hosts.example.yml`): útil para el profesor, para instalar o actualizar varios cores a la vez.
+
 ## 1. Requisitos
 
 | Dónde | Qué |
 |---|---|
 | Equipo de control (desde donde se lanza) | `ansible` ≥ 9 (`ansible-core` 2.16) con las colecciones `community.general` y `ansible.posix` (vienen con el paquete `ansible` de Ubuntu) |
 | VM destino | Ubuntu 24.04, 4 vCPU (CPU en modo *host*, MongoDB lo exige), 8 GB de RAM, **≥ 60 GB de disco**, acceso a Internet y una IP fija en la red del eNodeB |
-| Acceso | Usuario con `sudo` y clave SSH (`ssh-copy-id usuario@IP`) |
+| Acceso | Usuario con `sudo`; si se lanza desde otro equipo, además clave SSH (`ssh-copy-id usuario@IP`) |
 
 ## 2. Preparación (una vez)
 
@@ -75,7 +81,7 @@ ansible-playbook site.yml --vault-password-file ~/.vault_pass_lab4g --limit core
 ## 5. Después del despliegue
 
 1. **NMS** en `http://IP:8888`, usuario `admin` (contraseña en vault). Si se cambia en la web, hay que actualizar también `vault.yml`.
-2. **eNodeB:** MME = IP de la VM (SCTP 36412), PLMN 001/01, TAC 1 (ver [`instalacion.md`](instalacion.md) §6).
+2. **eNodeB:** MME = IP de la VM (SCTP 36412), PLMN 001/01, TAC 1 (ver [`instalacion.md`](instalacion.md) §6). **Después de cambiar la IP del MME hay que reiniciar el eNodeB**; si no, no conecta con el core nuevo.
 3. **Alta de abonados:** **Subscribers → + Add Subscriber**, con MSISDN, y pulsar **solo "+ IMS APN"**.
 4. Si los móviles no muestran VoLTE tras un despliegue o un *Configure*, poner y quitar el modo avión.
 
